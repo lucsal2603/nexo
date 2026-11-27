@@ -3,10 +3,6 @@
 I contenuti vengono dal sito attuale (nexoeventsemedia.com). Qui sotto quello che manca o va confermato.
 
 ## Da aggiungere
-- [ ] **Foto principale dell'hero** (lui che sale le scale verso la porta di luce): salvarla come
-      `assets/img/hero-scale.jpg` e aggiungere `data-hero-bg="assets/img/hero-scale.jpg"` su `<html>`
-      in `index.html`. Finché manca, al suo posto c'è un varco di luce costruito in 3D.
-      Se la porta nella foto non è al centro, regolare `DOOR` in `assets/js/hero3d.js` (posizione 0-1 dall'alto e da sinistra).
 - [ ] Altre foto di eventi (matrimoni, feste, allestimenti luci): ora ci sono solo quelle in console e la facciata.
 - [ ] Video di una serata, se c'è: andrebbe al posto di una foto della galleria Business.
 

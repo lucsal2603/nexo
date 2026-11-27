@@ -68,7 +68,8 @@ strong { color: var(--white); font-weight: 700; }
 
 /* ---------- Grana e canvas 3D ---------- */
 .grain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; opacity: 0.055; }
-#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
+/* il wordmark 3D sta sopra la foto: su fondo nero con fusione screen il nero sparisce e restano cromo e bagliori */
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4; pointer-events: none; mix-blend-mode: screen; }
 .no-webgl #gl { display: none; }
 
 /* ---------- Link "roll": il testo scorre e lascia il posto a una copia bianca ---------- */
@@ -194,6 +195,23 @@ strong { color: var(--white); font-weight: 700; }
    Hero
    ========================================================================== */
 .hero { position: relative; height: 100vh; height: 100svh; z-index: 2; }
+/* Foto principale, come in Ascension: 84% del contenitore, 1260/825, parte a due terzi del primo schermo */
+.hero__stairs {
+  position: absolute; left: 9vw; width: 82vw;
+  top: 66.4vh; top: 66.4svh;
+  aspect-ratio: 1260 / 825;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+.hero__stairs picture, .hero__stairs img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* bordi sfumati: la foto si fonde col fondo della pagina senza mostrare il rettangolo */
+.hero__stairs picture {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 84%, transparent);
+  mask-composite: intersect;
+}
+.hero__side, .hero__listen, .hero__scroll { z-index: 2; }
 .hero__fallback {
   display: none; position: absolute; inset: 0; place-items: center;
   font-size: var(--fs-xl); font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: -0.04em;
@@ -209,7 +227,9 @@ strong { color: var(--white); font-weight: 700; }
 .hero__scroll { position: absolute; left: 50%; bottom: var(--pad); transform: translateX(-50%); font-size: var(--fs-xs); color: var(--ink); overflow: hidden; }
 .hero__scroll span { display: block; }
 
-main > section:not(.hero), main > footer { position: relative; z-index: 3; background: var(--bg); }
+main > section:not(.hero), main > footer { position: relative; z-index: 5; background: var(--bg); }
+/* il testo dopo l'hero passa sopra la foto che sfuma */
+main > section.intro { z-index: 3; background: transparent; }
 
 /* ==========================================================================
    Foto: viraggio blu del brand, tornano a colori al passaggio
@@ -504,6 +524,7 @@ main > section:not(.hero), main > footer { position: relative; z-index: 3; backg
    ========================================================================== */
 @media (max-width: 900px) {
   .nav__links, .nav__cta, .hero__scroll { display: none; }
+  .hero__stairs { left: -40vw; width: 180vw; top: 47.5vh; top: 47.5svh; }
   .nav__menu { display: block; grid-column: 11 / 13; }
   .nav__logo { grid-column: 1 / 5; width: 118px; }
   .nav__credits { grid-column: 5 / 11; font-size: var(--fs-xs); }

@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Hero 3D: wordmark cromato ad arco sopra la foto principale (le scale che
-   salgono verso la porta di luce), polvere nel fascio e scintille.
-   Se la foto manca, al suo posto c'è un varco di luce costruito in 3D.
-   Bloom in post-produzione.
-   - all'ingresso: la camera parte dentro la luce e si allontana ("dezoom")
+   Hero 3D: wordmark cromato ad arco con scintille e polvere, bloom in
+   post-produzione. Il canvas sta sopra la foto delle scale (che è
+   un'immagine della pagina) con mix-blend-mode: screen, come in Ascension:
+   il fondo nero sparisce e restano il cromo e i bagliori.
+   - all'ingresso: la camera parte vicina e si allontana ("dezoom")
      mentre le lettere arrivano dal fondo una dopo l'altra;
-   - allo scroll: le lettere si aprono e la camera attraversa il varco;
+   - allo scroll: le lettere si aprono e salgono via;
    - segue il puntatore e pulsa sui beat del sequencer.
    ========================================================================== */
 import * as THREE from 'three';
@@ -39,10 +39,8 @@ async function init() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
 
-  const BG = new THREE.Color('#121314');
   const scene = new THREE.Scene();
-  scene.background = BG;
-  scene.fog = new THREE.Fog(BG, 9, 26);
+  scene.background = new THREE.Color(0, 0, 0); // nero puro: con la fusione screen diventa trasparente
 
   const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.05, 80);
 
@@ -135,26 +133,6 @@ async function init() {
   });
   wordGroup.position.y = 0.55;
 
-  // ---------- Varco di luce ----------
-  const portalGroup = new THREE.Group();
-  portalGroup.position.set(0, -1.15, -3.2);
-  scene.add(portalGroup);
-
-  const PORTAL_H = 2.3, PORTAL_W = 1.05;
-  const portalMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.4, 2.7), toneMapped: false });
-  const portal = new THREE.Mesh(new THREE.PlaneGeometry(PORTAL_W, PORTAL_H), portalMat);
-  portal.position.y = PORTAL_H / 2 - 1.2;
-  portalGroup.add(portal);
-
-  // Foto vera dell'artista nel varco, se presente (data-hero-photo su <html>)
-  const heroPhoto = document.documentElement.dataset.heroPhoto;
-  if (heroPhoto) {
-    new THREE.TextureLoader().load(heroPhoto, (tx) => {
-      tx.colorSpace = THREE.SRGBColorSpace;
-      portalMat.map = tx; portalMat.color.setScalar(1.3); portalMat.needsUpdate = true;
-    });
-  }
-
   const radial = (inner, outer, stops) => {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const g = c.getContext('2d');
@@ -164,106 +142,20 @@ async function init() {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   };
 
-  const glowTex = radial(0, 128, [[0, 'rgba(225,226,255,0.55)'], [0.3, 'rgba(170,175,255,0.14)'], [1, 'rgba(0,0,0,0)']]);
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-  glow.scale.set(2.6, 3.6, 1);
-  glow.position.set(0, portal.position.y, -0.05);
-  portalGroup.add(glow);
-
-  // Lama di luce sul pavimento
-  const fan = document.createElement('canvas'); fan.width = 256; fan.height = 512;
-  const fg = fan.getContext('2d');
-  const lg = fg.createLinearGradient(0, 0, 0, 512);
-  lg.addColorStop(0, 'rgba(235,236,255,0.95)'); lg.addColorStop(0.5, 'rgba(190,195,255,0.25)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
-  fg.fillStyle = lg;
-  fg.beginPath(); fg.moveTo(98, 0); fg.lineTo(158, 0); fg.lineTo(256, 512); fg.lineTo(0, 512); fg.closePath(); fg.fill();
-  const fanTex = new THREE.CanvasTexture(fan); fanTex.colorSpace = THREE.SRGBColorSpace;
-  const spill = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 7), new THREE.MeshBasicMaterial({ map: fanTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.4 }));
-  spill.rotation.x = -Math.PI / 2;
-  spill.position.set(0, -1.199, 3.5);
-  portalGroup.add(spill);
-
-  // Pavimento lucido
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(60, 60),
-    new THREE.MeshBasicMaterial({ color: '#0c0c0e' }),
-  );
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -2.36;
-  scene.add(floor);
-
-  // Muro scuro con il varco (quattro pannelli attorno all'apertura)
-  const wallMat = new THREE.MeshBasicMaterial({ color: '#111214' });
-  const wall = new THREE.Group();
-  const panel = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat); m.position.set(x, y, 0); wall.add(m); };
-  const top = portal.position.y + PORTAL_H / 2, bottom = portal.position.y - PORTAL_H / 2;
-  panel(40, 20, 0, top + 10);
-  panel(20, PORTAL_H + 0.01, -(PORTAL_W / 2 + 10), portal.position.y);
-  panel(20, PORTAL_H + 0.01, PORTAL_W / 2 + 10, portal.position.y);
-  panel(40, 4, 0, bottom - 2);
-  wall.position.z = 0.002;
-  portalGroup.add(wall);
-
-  // ---------- Foto principale a tutto schermo ----------
-  // La porta di luce della foto: centro e altezza in coordinate dell'immagine (0-1 dall'alto)
-  const DOOR = { u: 0.5, v: 0.37 };
-  const BG_Z = -10;
-  let bg = null, bgAspect = 16 / 9;
-  const heroBg = document.documentElement.dataset.heroBg;
-  if (heroBg) {
-    const tx = await new THREE.TextureLoader().loadAsync(heroBg).catch(() => null);
-    if (tx) {
-      tx.colorSpace = THREE.SRGBColorSpace;
-      bgAspect = tx.image.width / tx.image.height;
-      bg = new THREE.Mesh(
-        new THREE.PlaneGeometry(1, 1),
-        new THREE.ShaderMaterial({
-          uniforms: { map: { value: tx }, uPulse: { value: 0 }, uBoost: { value: 0.45 } },
-          vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-          fragmentShader: `uniform sampler2D map; uniform float uPulse; uniform float uBoost; varying vec2 vUv;
-            void main(){
-              vec3 c = texture2D(map, vUv).rgb;
-              float l = dot(c, vec3(0.299, 0.587, 0.114));
-              // solo le luci forti (la porta) superano la soglia del bloom
-              c *= 1.0 + (uBoost + uPulse * 0.8) * smoothstep(0.55, 0.95, l);
-              c = mix(c, c * vec3(0.92, 0.97, 1.08), 0.6);
-              // bordi sfumati nel colore della pagina (serve quando lo schermo è verticale)
-              float f = smoothstep(0.0, 0.1, vUv.x) * smoothstep(1.0, 0.9, vUv.x) * smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
-              c = mix(vec3(0.0052, 0.0056, 0.0075), c, f);
-              gl_FragColor = vec4(c, 1.0);
-            }`,
-          depthWrite: false,
-        }),
-      );
-      bg.position.z = BG_Z;
-      scene.add(bg);
-      portalGroup.visible = false;
-      floor.visible = false;
-    }
-  }
-  const door = new THREE.Vector3(0, portal.position.y + portalGroup.position.y, portalGroup.position.z);
-
-  // ---------- Polvere nel fascio ----------
-  const DUST = isMobile ? 220 : 420;
+  // ---------- Polvere attorno al wordmark ----------
+  const DUST = isMobile ? 120 : 220;
   const dGeo = new THREE.BufferGeometry();
   const dPos = new Float32Array(DUST * 3);
   const dSeed = new Float32Array(DUST);
   for (let i = 0; i < DUST; i++) {
-    dPos[i * 3] = (Math.random() - 0.5) * 3.4;
-    dPos[i * 3 + 1] = -2.3 + Math.random() * 4.5;
-    dPos[i * 3 + 2] = -3 + Math.random() * 6.5;
+    dPos[i * 3] = (Math.random() - 0.5) * W * 2;
+    dPos[i * 3 + 1] = -2.3 + Math.random() * 4.6;
+    dPos[i * 3 + 2] = -3 + Math.random() * 4;
     dSeed[i] = Math.random();
-  }
-  if (bg) {
-    for (let i = 0; i < DUST; i++) {
-      dPos[i * 3] = (Math.random() - 0.5) * 5;
-      dPos[i * 3 + 1] = -3 + Math.random() * 6;
-      dPos[i * 3 + 2] = BG_Z + 2 + Math.random() * 8;
-    }
   }
   dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
   const dotTex = radial(0, 128, [[0, 'rgba(255,255,255,1)'], [0.35, 'rgba(255,255,255,0.3)'], [1, 'rgba(0,0,0,0)']]);
-  const dust = new THREE.Points(dGeo, new THREE.PointsMaterial({ map: dotTex, size: 0.03, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending, color: '#dfe0ff' }));
+  const dust = new THREE.Points(dGeo, new THREE.PointsMaterial({ map: dotTex, size: 0.028, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, color: '#dfe0ff' }));
   scene.add(dust);
 
   // ---------- Scintille a quattro punte sugli spigoli del cromo ----------
@@ -311,22 +203,12 @@ async function init() {
   const fit = () => {
     const a = window.innerWidth / window.innerHeight;
     camera.aspect = a; camera.updateProjectionMatrix();
-    const half = THREE.MathUtils.degToRad(camera.fov / 2);
-    const needed = (W * (a < 1 ? 0.56 : 0.62)) / (Math.tan(half) * a);
-    baseZ = Math.max(bg ? 12 : 9, needed);
-    scene.fog.near = baseZ - 1; scene.fog.far = baseZ + 18;
-    const halfT = Math.tan(half);
-    if (bg) {
-      // la foto copre sempre lo schermo (con margine per il movimento del mouse)
-      const visH = 2 * halfT * (baseZ - BG_Z);
-      // orizzontale: la foto copre lo schermo; verticale: resta intera in larghezza
-      // per buona parte, centrata, e sfuma nel nero
-      const ph = a >= 1 ? Math.max(visH, (visH * a) / bgAspect) * 1.12 : Math.max((visH * a * 2.1) / bgAspect, visH * 0.5);
-      bg.scale.set(ph * bgAspect, ph, 1);
-      door.set((DOOR.u - 0.5) * ph * bgAspect, (0.5 - DOOR.v) * ph, BG_Z);
-      // il wordmark sta sopra la porta, come una scritta sul muro
-      wordGroup.position.y = halfT * baseZ * 0.3;
-    }
+    const halfT = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    // come in Ascension: il wordmark occupa circa metà larghezza su desktop, quasi tutta su mobile
+    const frac = a >= 1 ? 0.52 : 0.86;
+    baseZ = (W * 1.06) / (frac * 2 * halfT * a);
+    // poco sopra il centro dello schermo, con la parte bassa sopra l'inizio della foto
+    wordGroup.position.y = halfT * baseZ * (a >= 1 ? 0.1 : 0.16);
     renderer.setSize(window.innerWidth, window.innerHeight);
     composer.setSize(window.innerWidth, window.innerHeight);
     bloom.setSize(window.innerWidth, window.innerHeight);
@@ -396,26 +278,10 @@ async function init() {
 
     // camera: dezoom d'ingresso + volo nel varco
     const ep = easeIn(p);
-    if (bg) {
-      // si parte dentro la porta di luce della foto e si torna indietro; allo scroll si rientra
-      const z0 = lerp(door.z + 1.1, baseZ, S.intro);
-      const z = lerp(z0, door.z + 0.55, ep);
-      const k = 1 - Math.max(S.intro * (1 - ep), 0);
-      const eyeY = wordGroup.position.y * 0.55;
-      const cx = lerp(0, door.x, k) + pointer.sx * 0.3 * (1 - p);
-      const cy = lerp(eyeY, door.y, k) - pointer.sy * 0.15 * (1 - p);
-      camera.position.set(cx, cy, z);
-      camera.lookAt(cx, cy, BG_Z);
-    } else {
-      const introZ = lerp(-2.6, baseZ, S.intro);
-      const flyZ = lerp(introZ, -3.05, ep);
-      camera.position.set(
-        pointer.sx * 0.35 * (1 - p),
-        lerp(lerp(-0.7, 0.25, S.intro), -0.05, p) - pointer.sy * 0.18 * (1 - p),
-        flyZ,
-      );
-      camera.lookAt(0, lerp(-0.1, -0.08, p), -4);
-    }
+    // dezoom d'ingresso, poi allo scroll la camera avanza appena mentre le lettere volano via
+    const z = lerp(lerp(baseZ * 0.3, baseZ, S.intro), baseZ * 0.8, ep);
+    camera.position.set(pointer.sx * 0.35 * (1 - p), -pointer.sy * 0.18 * (1 - p), z);
+    camera.lookAt(0, 0, -2);
 
     // lettere
     letters.forEach((m) => {
@@ -435,18 +301,12 @@ async function init() {
       );
     });
 
-    // varco e luce
+    // luce: pulsa sui beat della console
     const pulse = S.pulse;
-    portalMat.color.setRGB(2.4 + pulse * 1.2, 2.4 + pulse * 1.2, 2.7 + pulse * 1.3);
-    if (portalMat.map) portalMat.color.setScalar(1.2 + pulse * 0.4);
-    glow.material.opacity = 0.6 + pulse * 0.3 + Math.sin(t * 1.3) * 0.05;
-    spill.material.opacity = 0.32 + pulse * 0.25;
-    if (bg) bg.material.uniforms.uPulse.value = pulse;
-    bloom.strength = 0.45 + pulse * 0.35 + p * 1.4;
-    bloom.radius = 0.5 + p * 0.35;
-    renderer.toneMappingExposure = 0.95 + p * 0.9;
+    bloom.strength = 0.5 + pulse * 0.4 + p * 0.6;
+    bloom.radius = 0.5 + p * 0.25;
 
-    // polvere che sale nel fascio
+    // polvere che sale
     const arr = dGeo.attributes.position.array;
     for (let i = 0; i < DUST; i++) {
       arr[i * 3 + 1] += 0.0025 + dSeed[i] * 0.003;

@@ -13,7 +13,7 @@ Poi aprire http://localhost:8000 (va servito via http: aperto con doppio clic, i
 - `assets/css/style.css`: stile; i colori del brand sono in `:root` (blu del logo `#0265fc`)
 - `assets/js/logo.js`: logo NEXO in SVG e animazione d'apertura
 - `assets/js/main.js`: regia delle animazioni (GSAP, ScrollTrigger, SplitText, Lenis)
-- `assets/js/hero3d.js`: scena Three.js dell'hero (wordmark cromato, foto principale o varco di luce, bloom)
+- `assets/js/hero3d.js`: wordmark cromato 3D dell'hero (sta sopra la foto delle scale con fusione screen, come in Ascension)
 - `assets/js/audio.js`: synth WebAudio e console a 16 passi
 - `assets/js/stage.js`: foto dei riquadri (o luci da palco generative se manca la foto)
 - `assets/img/`: foto ridimensionate per il web

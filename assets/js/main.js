@@ -181,26 +181,41 @@
       .from('.nav__credits p', { opacity: 0, y: -10, stagger: 0.07, duration: 1 }, '-=1')
       .from('.hero__side span', { yPercent: 110, duration: 1 }, '-=0.6')
       .from('[data-hero-ui]', { opacity: 0, y: 14, stagger: 0.1, duration: 1 }, '-=0.6')
+      .fromTo('.hero__stairs', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, ease: 'expo.out', clearProps: 'clipPath' }, 0.1)
       .to('.player', { opacity: 1, y: 0, duration: 1.2, ease: 'elastic.out(1, 0.6)' }, '-=0.8');
   }
 
-  /* ---------------- Hero allo scroll ---------------- */
-  const heroLen = () => window.innerHeight * 1.6;
-  // un solo trigger: pin + scrub; l'avanzamento va anche alla scena 3D
+  /* ---------------- Hero allo scroll (come in Ascension: niente pin) ---------------- */
+  const vh = () => window.innerHeight;
+  // wordmark ed etichette escono mentre l'hero scorre via; l'avanzamento va alla scena 3D
   gsap.timeline({
     scrollTrigger: {
-      trigger: '#hero', start: 'top top', end: () => '+=' + heroLen(), pin: true, scrub: true,
+      trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true,
       onUpdate: (self) => { window.__heroProgress = self.progress; window.dispatchEvent(new CustomEvent('hero:progress', { detail: self.progress })); },
     },
   })
-    .to('.hero__side--l', { x: -60, opacity: 0, ease: 'none' }, 0)
-    .to('.hero__side--r', { x: 60, opacity: 0, ease: 'none' }, 0)
+    .to('.hero__side--l', { x: -60, opacity: 0, ease: 'none', duration: 0.5 }, 0)
+    .to('.hero__side--r', { x: 60, opacity: 0, ease: 'none', duration: 0.5 }, 0)
     .to('[data-hero-ui]', { opacity: 0, y: 20, ease: 'none', duration: 0.3 }, 0)
-    .to('.hero__fallback', { scale: 1.6, opacity: 0, ease: 'none' }, 0);
+    .to('#gl', { opacity: 0, ease: 'power1.in', duration: 0.4 }, 0.6)
+    .to('.hero__fallback', { scale: 1.6, opacity: 0, ease: 'none', duration: 1 }, 0);
+  // foto delle scale: scende più lenta della pagina (0,23 px per px, fino a 309 px su 900) e sfuma
+  // tra 0,39 e 1,29 schermi di scroll, gli stessi valori misurati su Ascension
+  if (!reduced) {
+    gsap.fromTo('.hero__stairs', { y: 0 }, {
+      y: () => vh() * 0.343, ease: 'none',
+      scrollTrigger: { trigger: '#hero', start: 'top top', end: () => '+=' + vh() * 1.52, scrub: true, invalidateOnRefresh: true },
+    });
+    gsap.fromTo('.hero__stairs', { opacity: 1 }, {
+      opacity: 0, ease: 'none', immediateRender: false,
+      scrollTrigger: { trigger: '#hero', start: () => 'top top-=' + vh() * 0.39, end: () => '+=' + vh() * 0.9, scrub: true, invalidateOnRefresh: true },
+    });
+  }
   // fermare il rendering 3D quando l'hero non si vede più
   ScrollTrigger.create({
-    trigger: '.manifesto', start: 'top top', end: 'max',
-    onToggle: (self) => window.dispatchEvent(new CustomEvent('hero:visible', { detail: !self.isActive })),
+    trigger: '#hero', start: 'top top', end: 'bottom top',
+    onLeave: () => window.dispatchEvent(new CustomEvent('hero:visible', { detail: false })),
+    onEnterBack: () => window.dispatchEvent(new CustomEvent('hero:visible', { detail: true })),
   });
   ScrollTrigger.create({
     start: 0, end: 'max',
