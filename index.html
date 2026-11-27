@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="it" data-wordmark="NOTTURNO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notturno, il primo EP di Nome Artista</title>
+  <meta name="description" content="Notturno è il primo EP di Nome Artista: quattro tracce tra techno, trance e breakbeat.">
+  <meta name="theme-color" content="#121314">
+  <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/lenis.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body class="is-loading">
+
+  <!-- Sprite SVG: tutte le icone del sito (niente emoji) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" fill="currentColor"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z" fill="currentColor"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  </svg>
+
+  <!-- Grana da pellicola, sopra a tutto -->
+  <canvas class="grain" aria-hidden="true"></canvas>
+
+  <!-- Scena 3D dell'hero -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- ============ INTRO ============ -->
+  <div class="loader" role="dialog" aria-label="Benvenuto">
+    <div class="loader__cover">
+      <div class="cover">
+        <span class="cover__word">Notturno</span>
+        <span class="cover__slit"></span>
+        <span class="cover__floor"></span>
+        <span class="cover__credit">Nome Artista</span>
+      </div>
+      <div class="loader__bar"><span></span></div>
+    </div>
+    <div class="loader__enter">
+      <button class="btn-elastic" data-enter="audio" data-elastic><span>Entra con l'audio</span></button>
+      <button class="btn-elastic btn-elastic--ghost" data-enter="mute" data-elastic><span>Entra in silenzio</span></button>
+    </div>
+    <p class="loader__hint">Consigliate le cuffie</p>
+  </div>
+
+  <!-- ============ NAVIGAZIONE ============ -->
+  <header class="nav">
+    <a href="#top" class="nav__logo roll" data-scroll-to="#top"><span>Nome Artista</span></a>
+    <nav class="nav__links" aria-label="Principale">
+      <a href="#ascolta" class="roll" data-scroll-to="#ascolta"><span>Ascolta</span></a>
+      <a href="#sequencer" class="roll" data-scroll-to="#sequencer"><span>Sequencer</span></a>
+      <a href="#bio" class="roll" data-scroll-to="#bio"><span>Bio</span></a>
+    </nav>
+    <div class="nav__credits" aria-label="Uscita">
+      <p><strong>&laquo;Notturno&raquo;</strong> EP d'esordio</p>
+      <p>Lato A: Notturno, Vetro</p>
+      <p>Lato B: Marea, Ultima corsa</p>
+      <p>Uscita in arrivo</p>
+      <p>Prodotto da Nome Artista</p>
+    </div>
+    <a href="#uscita" class="nav__cta roll" data-scroll-to="#uscita"><span>Pre-salva</span></a>
+    <button class="nav__menu roll" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
+  </header>
+
+  <div class="menu" id="menu" aria-hidden="true">
+    <nav class="menu__list" aria-label="Menu">
+      <a href="#ascolta" data-scroll-to="#ascolta"><span>Ascolta</span></a>
+      <a href="#tracce" data-scroll-to="#tracce"><span>Tracce</span></a>
+      <a href="#sequencer" data-scroll-to="#sequencer"><span>Sequencer</span></a>
+      <a href="#bio" data-scroll-to="#bio"><span>Bio</span></a>
+      <a href="#dal-vivo" data-scroll-to="#dal-vivo"><span>Dal vivo</span></a>
+      <a href="#uscita" data-scroll-to="#uscita"><span>Uscita</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a href="#" class="roll"><span>Instagram</span></a>
+      <a href="#" class="roll"><span>YouTube</span></a>
+      <a href="#" class="roll"><span>SoundCloud</span></a>
+      <a href="#" class="roll"><span>Spotify</span></a>
+    </div>
+  </div>
+
+  <!-- Mini player fisso -->
+  <button class="player" aria-label="Ascolta l'anteprima" aria-pressed="false">
+    <span class="player__thumb" aria-hidden="true"><span></span></span>
+    <span class="player__meta"><strong class="player__title">Notturno</strong><span>Nome Artista</span></span>
+    <span class="player__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <svg class="player__icon"><use href="#i-play"/></svg>
+  </button>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="hero">
+      <div class="hero__fallback" aria-hidden="true">Notturno</div>
+      <h1 class="sr-only">Notturno, EP d'esordio di Nome Artista</h1>
+      <span class="hero__side hero__side--l"><span>EP</span></span>
+      <span class="hero__side hero__side--r"><span>2026</span></span>
+      <a class="hero__listen roll" href="#" data-hero-ui><span>Ascolta su Spotify</span></a>
+      <p class="hero__scroll" data-hero-ui><span>Scorri per entrare nella luce</span></p>
+    </section>
+
+    <!-- ============ EP / TRACCE ============ -->
+    <section class="intro grid" id="ascolta">
+      <p class="label">Il disco</p>
+      <p class="big intro__text" data-scrub="words">Quattro tracce scritte di notte, tra lo studio e la strada di casa. Notturno è il primo EP: un disco che parte piano, prende velocità e non si ferma più fino all'alba.</p>
+    </section>
+
+    <section class="notes grid" id="tracce">
+      <article class="note">
+        <p class="label">Lato A<br>Notturno</p>
+        <p class="big" data-reveal="lines">La title track apre il disco con un arpeggio di campane e una cassa che entra quando meno te l'aspetti. È il pezzo da cui è partito tutto.</p>
+      </article>
+      <figure class="media media--note media--a" data-media data-tone="lavanda" data-src="" aria-label="Foto in studio"></figure>
+      <article class="note">
+        <p class="label">Lato A<br>Vetro</p>
+        <p class="big" data-reveal="lines">Vetro è il lato più fragile: una voce tagliata, accordi sospesi e un breakbeat che si spezza a metà.</p>
+      </article>
+      <article class="note">
+        <p class="label">Lato B<br>Marea</p>
+        <p class="big" data-reveal="lines">Marea cresce lenta, come l'acqua di notte. Un basso ipnotico e un pluck che ti tira avanti senza chiedere il permesso.</p>
+      </article>
+      <figure class="media media--note media--b" data-media data-tone="rosso" data-src="" aria-label="Foto dal vivo"></figure>
+      <article class="note">
+        <p class="label">Lato B<br>Ultima corsa</p>
+        <p class="big" data-reveal="lines">Ultima corsa è il pezzo più duro, pensato per la fine della serata, quando in pista restano solo i più ostinati.</p>
+      </article>
+    </section>
+
+    <section class="tracklist" aria-label="Tracklist">
+      <p class="label tracklist__label">Tracklist<br><span>Passa sopra per l'anteprima</span></p>
+      <ol class="tracklist__rows">
+        <li><button class="track" data-track="notturno"><span class="track__side">Lato A</span><span class="track__name" data-text="Notturno">Notturno</span><span class="track__time">03:12</span><svg class="track__ico"><use href="#i-play"/></svg></button></li>
+        <li><button class="track" data-track="vetro"><span class="track__side">Lato A</span><span class="track__name" data-text="Vetro">Vetro</span><span class="track__time">03:24</span><svg class="track__ico"><use href="#i-play"/></svg></button></li>
+        <li><button class="track" data-track="marea"><span class="track__side">Lato B</span><span class="track__name" data-text="Marea">Marea</span><span class="track__time">03:41</span><svg class="track__ico"><use href="#i-play"/></svg></button></li>
+        <li><button class="track" data-track="corsa"><span class="track__side">Lato B</span><span class="track__name" data-text="Ultima corsa">Ultima corsa</span><span class="track__time">02:58</span><svg class="track__ico"><use href="#i-play"/></svg></button></li>
+      </ol>
+    </section>
+
+    <!-- ============ VIDEO LIVE ============ -->
+    <section class="live grid">
+      <figure class="media media--video" data-media data-tone="bianco" data-video="" aria-label="Video dal vivo">
+        <button class="media__sound" data-sound-toggle><svg><use href="#i-sound"/></svg><span>Attiva audio</span></button>
+      </figure>
+      <p class="label live__caption">Dal vivo<br>Primo set con le campane</p>
+    </section>
+
+    <!-- ============ BIO ============ -->
+    <section class="bio grid" id="bio">
+      <p class="label">Chi è</p>
+      <p class="big bio__text" data-scrub="words">Nome Artista è un produttore e dj italiano. Il suo suono mescola techno, trance e la cultura dei club in cui è cresciuto, tenuto insieme da un elemento che chi lo segue riconosce al primo ascolto: le campane.</p>
+    </section>
+
+    <!-- ============ GALLERIA ORIZZONTALE ============ -->
+    <section class="hgal" id="dal-vivo" aria-label="Galleria dal vivo">
+      <div class="hgal__track">
+        <h2 class="hgal__title"><span>Dal</span><span>vivo</span></h2>
+        <figure class="media hgal__item" data-media data-tone="rosso" data-src=""></figure>
+        <figure class="media hgal__item hgal__item--tall" data-media data-tone="lavanda" data-src=""></figure>
+        <figure class="media hgal__item" data-media data-tone="bianco" data-src=""></figure>
+        <figure class="media hgal__item hgal__item--tall" data-media data-tone="rosso" data-src=""></figure>
+        <figure class="media hgal__item" data-media data-tone="lavanda" data-src=""></figure>
+        <p class="hgal__end big">Ci vediamo sotto cassa.</p>
+      </div>
+    </section>
+
+    <!-- ============ STORIA ============ -->
+    <section class="story grid">
+      <div class="story__media">
+        <figure class="media media--story" data-media data-tone="rosso" data-src=""></figure>
+      </div>
+      <div class="story__cols">
+        <article class="story__col">
+          <h3 class="label">Gli inizi</h3>
+          <p data-reveal="lines">Tutto comincia in una cameretta con un portatile, due casse prese in prestito e troppe notti passate a smontare i dischi degli altri per capire come funzionano. Le prime tracce girano tra amici, poi nei locali della zona, poi in posti dove nessuno lo conosce ancora.</p>
+        </article>
+        <article class="story__col">
+          <h3 class="label">In giro</h3>
+          <p data-reveal="lines">Oggi suona nei club e nelle serate della sua città e fuori, con un set che cambia ogni volta ma tiene sempre lo stesso filo: tensione, rilascio e quelle campane che arrivano quando la pista è pronta.</p>
+          <a href="#sequencer" class="link-fill" data-scroll-to="#sequencer"><span>Prova il suo suono</span><svg><use href="#i-arrow"/></svg></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ SEQUENCER ============ -->
+    <section class="seq" id="sequencer">
+      <canvas class="seq__scope" aria-hidden="true"></canvas>
+      <div class="seq__head grid">
+        <p class="label">Sequencer</p>
+        <h2 class="big seq__title" data-reveal="lines">Ora tocca a te. Accendi i passi, cambia il tempo e costruisci il tuo giro con i suoni del disco.</h2>
+      </div>
+      <div class="seq__panel">
+        <div class="seq__controls">
+          <button class="btn-elastic seq__play" data-elastic aria-pressed="false"><span>Suona</span></button>
+          <label class="seq__bpm"><span>Tempo <output>128</output> bpm</span><input type="range" min="96" max="160" value="128"></label>
+          <div class="seq__presets" role="group" aria-label="Parti da una traccia">
+            <button data-preset="notturno" class="roll is-on"><span>Notturno</span></button>
+            <button data-preset="vetro" class="roll"><span>Vetro</span></button>
+            <button data-preset="marea" class="roll"><span>Marea</span></button>
+            <button data-preset="corsa" class="roll"><span>Ultima corsa</span></button>
+          </div>
+          <div class="seq__tools">
+            <button data-seq="random" class="roll"><span>Mescola</span></button>
+            <button data-seq="clear" class="roll"><span>Svuota</span></button>
+          </div>
+        </div>
+        <div class="seq__grid" role="grid" aria-label="Passi del sequencer"></div>
+      </div>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <section class="marquee" aria-hidden="true">
+      <div class="marquee__row">
+        <span>Notturno</span><svg><use href="#i-spark"/></svg><span>Vetro</span><svg><use href="#i-spark"/></svg><span>Marea</span><svg><use href="#i-spark"/></svg><span>Ultima corsa</span><svg><use href="#i-spark"/></svg>
+      </div>
+    </section>
+
+    <!-- ============ USCITA / FOOTER ============ -->
+    <footer class="foot" id="uscita">
+      <div class="foot__release grid">
+        <div class="foot__cover"><div class="cover cover--small"><span class="cover__word">Notturno</span><span class="cover__slit"></span><span class="cover__floor"></span><span class="cover__credit">Nome Artista</span></div></div>
+        <div class="foot__info">
+          <p class="label">&laquo;Notturno&raquo; EP d'esordio</p>
+          <dl>
+            <div><dt>Lato A</dt><dd>Notturno, Vetro</dd></div>
+            <div><dt>Lato B</dt><dd>Marea, Ultima corsa</dd></div>
+            <div><dt>Uscita</dt><dd>Data in arrivo</dd></div>
+          </dl>
+          <a href="#" class="btn-elastic" data-elastic><span>Pre-salva su Spotify</span></a>
+        </div>
+      </div>
+      <div class="foot__big" aria-hidden="true"><span>Notturno</span></div>
+      <div class="foot__bar grid">
+        <p>&copy;2026 Nome Artista</p>
+        <p><a href="#" class="roll"><span>Privacy</span></a><br><a href="#" class="roll"><span>Note legali</span></a></p>
+        <p><a href="#" class="roll"><span>Instagram</span></a><br><a href="#" class="roll"><span>YouTube</span></a></p>
+        <p><a href="#" class="roll"><span>SoundCloud</span></a><br><a href="#" class="roll"><span>Spotify</span></a></p>
+        <p class="foot__credit">Sito di Luca Salvemini</p>
+      </div>
+    </footer>
+  </main>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
+  <script src="vendor/CustomEase.min.js"></script>
+  <script src="vendor/lenis.min.js"></script>
+  <script src="assets/js/audio.js"></script>
+  <script src="assets/js/stage.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/hero3d.js"></script>
+</body>
+</html>
