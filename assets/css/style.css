@@ -253,14 +253,15 @@ main > section.intro { z-index: 3; background: transparent; }
 /* ==========================================================================
    Manifesto: foto a tutto schermo che si "dezooma"
    ========================================================================== */
-.manifesto { height: 260vh; }
-.manifesto__pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; overflow: hidden; }
-.manifesto__photo { position: absolute; inset: 0; overflow: hidden; will-change: clip-path; }
-.manifesto__photo img { width: 100%; height: 100%; object-fit: cover; will-change: transform; filter: grayscale(0.35) contrast(1.1) brightness(0.62); }
+.manifesto { height: 100vh; height: 100svh; }
+.manifesto__pin { position: relative; height: 100%; display: grid; place-items: center; overflow: hidden; }
+/* foto piccola al centro, ferma: è il formato finale, senza il passaggio dal grande al piccolo */
+.manifesto__photo { position: absolute; inset: 14% 22%; overflow: hidden; border-radius: 4px; }
+.manifesto__photo img { position: absolute; inset: -10% 0; width: 100%; height: 120%; object-fit: cover; will-change: transform; filter: grayscale(0.35) contrast(1.1) brightness(0.62); }
 .manifesto__title {
   position: relative;
   display: flex; flex-direction: column; align-items: center;
-  font-size: clamp(2.6rem, 9vw, 9rem); font-weight: 850; font-stretch: 78%;
+  font-size: clamp(2.3rem, 7.7vw, 7.8rem); font-weight: 850; font-stretch: 78%;
   line-height: 0.9; letter-spacing: -0.04em; text-align: center;
   color: var(--white);
 }
@@ -525,6 +526,7 @@ main > section.intro { z-index: 3; background: transparent; }
 @media (max-width: 900px) {
   .nav__links, .nav__cta, .hero__scroll { display: none; }
   .hero__stairs { left: -40vw; width: 180vw; top: 47.5vh; top: 47.5svh; }
+  .manifesto__photo { inset: 20% 8%; }
   .nav__menu { display: block; grid-column: 11 / 13; }
   .nav__logo { grid-column: 1 / 5; width: 118px; }
   .nav__credits { grid-column: 5 / 11; font-size: var(--fs-xs); }

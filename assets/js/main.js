@@ -237,13 +237,16 @@
     });
   });
 
-  /* ---------------- Manifesto: la foto a tutto schermo si "dezooma" ---------------- */
+  /* ---------------- Manifesto: foto piccola al centro con la scritta ---------------- */
   if (!reduced) {
-    gsap.timeline({ scrollTrigger: { trigger: '.manifesto', start: 'top top', end: 'bottom bottom', scrub: true } })
-      .fromTo('.manifesto__photo img', { scale: 1.35 }, { scale: 1, ease: 'none', duration: 1 }, 0)
-      .fromTo('.manifesto__photo', { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: 'inset(14% 22% 14% 22% round 4px)', ease: 'power1.inOut', duration: 1 }, 0)
-      .fromTo('.manifesto__title span', { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.12, duration: 0.35, ease: 'power3.out' }, 0.08)
-      .to('.manifesto__title', { scale: 0.86, duration: 0.5, ease: 'none' }, 0.5);
+    // la foto resta piccola al centro: solo un leggero parallasse interno
+    gsap.fromTo('.manifesto__photo img', { yPercent: -6 }, {
+      yPercent: 6, ease: 'none',
+      scrollTrigger: { trigger: '.manifesto', start: 'top bottom', end: 'bottom top', scrub: true },
+    });
+    gsap.from('.manifesto__photo', { opacity: 0, y: 60, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.manifesto', start: 'top 75%' } });
+    // la scritta sale riga per riga
+    gsap.from('.manifesto__title span', { yPercent: 120, opacity: 0, stagger: 0.14, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.manifesto', start: 'top 55%' } });
   }
 
   /* ---------------- Testi: si aspetta il font per dividere bene le righe ---------------- */
