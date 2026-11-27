@@ -10,7 +10,7 @@ I contenuti vengono dal sito attuale (nexoeventsemedia.com). Qui sotto quello ch
 - [ ] Le tre frasi "Per chi desidera serate leggendarie…", "Per chi esige eccellenza…", "Per chi richiede una regia a 360 gradi…"
       sul sito attuale sono sotto "A chi punta" senza nome: le ho abbinate a Easy, Run e Nexus. Verificare l'abbinamento.
 - [ ] La foto delle casse con il duomo: in che città è? Ora non ha didascalia (il testo alternativo dice solo "con il duomo sullo sfondo").
-- [ ] I due DJ nelle foto (il ragazzo con la maglia nera e quello con il cappello e gli occhiali): come si chiamano? Sono Riccardo, Martino o Nicolò? Con i nomi si può aggiungere una sezione "Chi siamo" con una foto per ciascuno.
+- [ ] I tre DJ nelle foto (maglia nera EA7, cappello e occhiali, felpa Nike): chi è Riccardo, chi Martino e chi Nicolò? Lo screenshot della foto del terzo si chiamava "Fortu Riccardo Sito", ma va confermato. Con i nomi si può aggiungere una sezione "Chi siamo" con una foto per ciascuno.
 - [ ] Città in cui lavorano oltre a Milano (sede).
 
 ## Collegamenti
