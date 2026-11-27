@@ -23,6 +23,40 @@
     el.innerHTML = kind === 'scena' ? window.NexoLogo.scenaMarkup() : window.NexoLogo.markup('l' + i);
   });
 
+  /* ---------------- Cursore: freccia che punta dove vai, come in Google Maps ---------------- */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const cur = $('.cursore'), freccia = $('svg', cur);
+    document.documentElement.classList.add('cursore-on');
+    const mx = gsap.quickTo(cur, 'x', { duration: reduced ? 0 : 0.18, ease: 'power3' });
+    const my = gsap.quickTo(cur, 'y', { duration: reduced ? 0 : 0.18, ease: 'power3' });
+    const RIPOSO = -28; // da fermo è inclinata come un cursore normale
+    let px = 0, py = 0, angolo = RIPOSO, meta = RIPOSO, fermo = 0, scala = 1, scalaMeta = 1;
+    window.addEventListener('pointermove', (e) => {
+      const dx = e.clientX - px, dy = e.clientY - py;
+      px = e.clientX; py = e.clientY;
+      mx(px); my(py);
+      cur.classList.add('is-visibile');
+      // si gira verso la direzione del movimento, solo se il movimento è deciso
+      if (dx * dx + dy * dy > 9) { meta = Math.atan2(dy, dx) * 180 / Math.PI + 90; fermo = 0; }
+      const t = e.target.closest && e.target.closest('a, button, label, .disco, [data-media], input, textarea');
+      const campo = t && (t.matches('input, textarea') || t.closest('.field'));
+      cur.classList.toggle('is-link', !!t && !campo);
+      cur.style.visibility = campo ? 'hidden' : '';
+      scalaMeta = t && !campo ? 1.45 : 1;
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => cur.classList.remove('is-visibile'));
+    window.addEventListener('pointerdown', () => { scala = 0.75; });
+    gsap.ticker.add((time, dt) => {
+      fermo += dt;
+      if (fermo > 260) meta = RIPOSO; // dopo un attimo da fermo torna in posizione normale
+      // rotazione sempre per la via più breve
+      let d = ((meta - angolo + 540) % 360) - 180;
+      angolo += d * (reduced ? 1 : Math.min(1, 0.22 * dt / 16.7));
+      scala += (scalaMeta - scala) * 0.2;
+      freccia.style.transform = `rotate(${angolo.toFixed(2)}deg) scale(${scala.toFixed(3)})`;
+    });
+  }
+
   /* ---------------- Grana ---------------- */
   (() => {
     const c = $('.grain'); const ctx = c.getContext('2d');

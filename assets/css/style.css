@@ -66,6 +66,27 @@ strong { color: var(--white); font-weight: 700; }
 .big { font-size: var(--fs-l); line-height: 1.02; letter-spacing: -0.012em; color: var(--ink); text-wrap: pretty; }
 .line-mask { overflow: clip; padding-bottom: 0.06em; margin-bottom: -0.06em; }
 
+/* ---------- Cursore: la freccia di navigazione, nei colori del sito ---------- */
+.cursore { display: none; }
+.cursore-on, .cursore-on * { cursor: none !important; }
+.cursore-on input, .cursore-on textarea { cursor: text !important; }
+.cursore-on .cursore {
+  display: block; position: fixed; left: 0; top: 0; z-index: 100;
+  width: 26px; height: 26px;
+  /* la punta della freccia (13, 2.2) cade esattamente sul puntatore */
+  margin: -2.2px 0 0 -13px;
+  pointer-events: none;
+  opacity: 0; transition: opacity 0.3s;
+}
+.cursore.is-visibile { opacity: 1; }
+.cursore svg { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 8.5%; }
+.cursore path {
+  fill: var(--blue); stroke: var(--white); stroke-width: 1.4; stroke-linejoin: round;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+  transition: fill 0.35s var(--ease-out), stroke 0.35s var(--ease-out);
+}
+.cursore.is-link path { fill: var(--white); stroke: var(--blue); }
+
 /* ---------- Grana e canvas 3D ---------- */
 .grain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; opacity: 0.055; }
 /* il wordmark 3D sta sopra la foto: su fondo nero con fusione screen il nero sparisce e restano cromo e bagliori */
