@@ -246,50 +246,23 @@
     ScrollTrigger.refresh();
   });
 
-  /* ---------------- Private: il vinile gira con lo scroll, ogni terzo cambia evento ---------------- */
-  (() => {
-    const foto = $$('.vin__photo'), voci = $$('.vin__item'), barre = $$('.vin__bar i');
-    const anello = $('.vin__ring-text'), giro = $('.vin__ring'), faccia = $('.vin__face');
-    let attivo = 0;
-    const mostra = (i) => {
-      if (i === attivo) return;
-      const verso = i > attivo ? 1 : -1;
-      const prima = attivo; attivo = i;
-      // la nuova foto si apre dal centro, come il cerchio blu del logo
-      foto.forEach((f, k) => { f.style.zIndex = k === i ? 2 : k === prima ? 1 : 0; });
-      gsap.fromTo(foto[i], { clipPath: 'circle(0% at 50% 50%)' }, {
-        clipPath: 'circle(75% at 50% 50%)', duration: 1.1, ease: 'expo.inOut', overwrite: true,
-        onComplete: () => foto.forEach((f, k) => { if (k !== attivo) gsap.set(f, { clipPath: 'circle(0% at 50% 50%)' }); }),
-      });
-      gsap.fromTo($('img', foto[i]), { scale: 1.3, rotate: -20 * verso }, { scale: 1, rotate: 0, duration: 1.3, ease: 'expo.out' });
-      // il nome lungo il bordo sparisce e torna con quello nuovo
-      const n = voci[i].dataset.nome;
-      gsap.timeline()
-        .to(anello, { opacity: 0, duration: 0.25, ease: 'power2.in' })
-        .add(() => { anello.textContent = (n + '    ').repeat(4); })
-        .to(anello, { opacity: 1, duration: 0.5, ease: 'power2.out' });
-      // testo a fianco: sale il nome nuovo
-      voci.forEach((v, k) => v.classList.toggle('is-on', k === i));
-      gsap.fromTo($('.vin__name span', voci[i]), { yPercent: 105 * verso }, { yPercent: 0, duration: 0.9, ease: 'expo.out' });
-      gsap.fromTo($('p', voci[i]), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, delay: 0.1 });
-      barre.forEach((b, k) => b.classList.toggle('on', k <= i));
-    };
-    ScrollTrigger.create({
-      trigger: '.vin', start: 'top top', end: () => '+=' + window.innerHeight * 2.4,
-      pin: '.vin__pin', scrub: true,
-      onUpdate: (self) => {
-        const p = self.progress;
-        // il disco gira come su un piatto, la scritta intorno in senso opposto e più lenta
-        gsap.set(faccia, { rotate: p * 720 });
-        gsap.set(giro, { rotate: -p * 200 });
-        mostra(Math.min(2, Math.floor(p * 3)));
-      },
+  /* ---------------- Private: il disco esce dalla busta e gira ---------------- */
+  $$('.disco').forEach((d, k) => {
+    const vinile = $('.disco__vinile', d);
+    // allo scroll il disco scivola fuori dalla busta ruotando
+    gsap.fromTo(vinile, { xPercent: 0, rotate: 0 }, {
+      xPercent: 52, rotate: 220, ease: 'none',
+      scrollTrigger: { trigger: d, start: 'top 90%', end: 'top 35%', scrub: 0.6 },
     });
-    // entrata della sezione
-    gsap.from('.vin__disc', { scale: 0.7, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.vin', start: 'top 70%' } });
-    gsap.from('.vin__title span', { yPercent: 100, opacity: 0, stagger: 0.1, duration: 1.2, scrollTrigger: { trigger: '.vin', start: 'top 70%' } });
-    gsap.from('.vin__info > *', { y: 30, opacity: 0, stagger: 0.08, duration: 1.1, scrollTrigger: { trigger: '.vin', start: 'top 60%' } });
-  })();
+    gsap.from($$('.disco__busta, .disco__nome, .disco__testo', d), {
+      y: 50, opacity: 0, stagger: 0.08, duration: 1.2, delay: isMobile ? 0 : k * 0.1,
+      scrollTrigger: { trigger: d, start: 'top 88%' },
+    });
+    // al passaggio del mouse il disco esce un po' di più e gira come su un piatto
+    const giro = gsap.to(vinile, { rotate: '+=360', duration: 1.8, ease: 'none', repeat: -1, paused: true });
+    d.addEventListener('pointerenter', () => { giro.play(); gsap.to(vinile, { x: 18, duration: 0.8, ease: 'expo.out' }); });
+    d.addEventListener('pointerleave', () => { giro.pause(); gsap.to(vinile, { x: 0, duration: 0.8, ease: 'expo.out' }); });
+  });
 
   /* ---------------- Business: scorrimento orizzontale ---------------- */
   const track = $('.biz__track');
