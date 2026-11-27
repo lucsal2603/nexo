@@ -249,19 +249,23 @@
   /* ---------------- Private: il disco esce dalla busta e gira ---------------- */
   $$('.disco').forEach((d, k) => {
     const vinile = $('.disco__vinile', d);
-    // allo scroll il disco scivola fuori dalla busta ruotando
-    gsap.fromTo(vinile, { xPercent: 0, rotate: 0 }, {
-      xPercent: 52, rotate: 220, ease: 'none',
-      scrollTrigger: { trigger: d, start: 'top 90%', end: 'top 35%', scrub: 0.6 },
+    // scorrendo il disco esce appena dalla busta, ruotando
+    gsap.fromTo(d, { '--scroll': 0 }, {
+      '--scroll': 1, ease: 'none',
+      scrollTrigger: { trigger: d, start: 'top 90%', end: 'top 40%', scrub: 0.6 },
+    });
+    gsap.fromTo(vinile, { rotate: 0 }, {
+      rotate: 120, ease: 'none',
+      scrollTrigger: { trigger: d, start: 'top 90%', end: 'top 40%', scrub: 0.6 },
     });
     gsap.from($$('.disco__busta, .disco__nome, .disco__testo', d), {
       y: 50, opacity: 0, stagger: 0.08, duration: 1.2, delay: isMobile ? 0 : k * 0.1,
       scrollTrigger: { trigger: d, start: 'top 88%' },
     });
-    // al passaggio del mouse il disco esce un po' di più e gira come su un piatto
+    // al passaggio del mouse esce molto e si fa spazio, e gira come su un piatto
     const giro = gsap.to(vinile, { rotate: '+=360', duration: 1.8, ease: 'none', repeat: -1, paused: true });
-    d.addEventListener('pointerenter', () => { giro.play(); gsap.to(vinile, { x: 18, duration: 0.8, ease: 'expo.out' }); });
-    d.addEventListener('pointerleave', () => { giro.pause(); gsap.to(vinile, { x: 0, duration: 0.8, ease: 'expo.out' }); });
+    d.addEventListener('pointerenter', () => { giro.play(); gsap.to(d, { '--hover': 1, duration: 0.9, ease: 'expo.out', overwrite: 'auto' }); });
+    d.addEventListener('pointerleave', () => { giro.pause(); gsap.to(d, { '--hover': 0, duration: 0.8, ease: 'expo.out', overwrite: 'auto' }); });
   });
 
   /* ---------------- Business: scorrimento orizzontale ---------------- */

@@ -258,15 +258,26 @@ main > section.intro { z-index: 3; background: transparent; }
 .dischi__head { margin-bottom: 10vh; }
 .dischi__head .label { grid-column: 1 / 3; padding-top: 0.6em; }
 .dischi__titolo { grid-column: 3 / 12; color: var(--white); }
+/* Fila centrata. Ogni disco occupa la copertina più la parte di vinile che sporge:
+   --scroll (0-1) lo fa uscire un poco scorrendo, --hover (0-1) lo fa uscire molto.
+   Il riquadro si allarga con il disco, quindi gli altri si spostano e la fila resta centrata. */
 .dischi__lista {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: var(--pad); row-gap: 4rem; padding-inline: var(--pad);
+  --S: min(21vw, 320px);
+  display: flex; justify-content: center; align-items: flex-start;
+  gap: clamp(1.4rem, 3vw, 3.4rem); padding-inline: var(--pad);
 }
-.disco { display: flex; flex-direction: column; gap: 1rem; }
-/* spazio per la busta più il disco che esce a destra */
-.disco__art { position: relative; width: 100%; aspect-ratio: 1.42 / 1; margin-bottom: 0.6rem; }
+.disco {
+  --scroll: 0; --hover: 0;
+  --quanto: 0.22;
+  --esce: calc(var(--scroll) * var(--quanto) + var(--hover) * 0.62);
+  flex: none;
+  width: calc(var(--S) * (0.96 + var(--esce)));
+  min-width: var(--S);
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.disco__art { position: relative; width: 100%; height: var(--S); margin-bottom: 0.6rem; }
 .disco__busta {
-  position: absolute; left: 0; top: 0; width: 70%; aspect-ratio: 1;
+  position: absolute; left: 0; top: 0; width: var(--S); height: var(--S);
   overflow: hidden; border-radius: 2px; z-index: 2;
   box-shadow: 14px 0 30px -12px rgba(0, 0, 0, 0.85);
 }
@@ -276,12 +287,13 @@ main > section.intro { z-index: 3; background: transparent; }
 .disco:hover .disco__busta::after { opacity: 0; }
 /* il disco: nero lucido con i solchi e il bollino blu del logo */
 .disco__vinile {
-  position: absolute; left: 3%; top: 3%; width: 64%; aspect-ratio: 1; border-radius: 50%; z-index: 1;
+  position: absolute; top: calc(var(--S) * 0.04); width: calc(var(--S) * 0.92); aspect-ratio: 1; border-radius: 50%; z-index: 1;
+  left: calc(var(--S) * (0.04 + var(--esce)));
   background:
-    conic-gradient(from 20deg, rgba(255, 255, 255, 0.13), transparent 10%, transparent 42%, rgba(255, 255, 255, 0.1) 52%, transparent 64%),
-    repeating-radial-gradient(circle, #101114 0 1.5px, #0a0b0d 1.5px 3.5px);
-  box-shadow: 0 0 0 1px #202228, 0 20px 40px -18px rgba(0, 0, 0, 0.9);
-  will-change: transform;
+    conic-gradient(from 20deg, rgba(255, 255, 255, 0.2), transparent 10%, transparent 42%, rgba(255, 255, 255, 0.16) 52%, transparent 64%),
+    repeating-radial-gradient(circle, #16171b 0 1.5px, #0b0c0e 1.5px 3.5px);
+  box-shadow: 0 0 0 1.5px #3a3d46, inset 0 0 0 3px #1c1e23, 0 20px 40px -18px rgba(0, 0, 0, 0.9);
+  will-change: transform, left;
 }
 .disco__bollino {
   position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%);
@@ -292,10 +304,10 @@ main > section.intro { z-index: 3; background: transparent; }
 /* una tacca bianca sul bollino: così si vede che il disco gira */
 .disco__bollino::before { content: ""; position: absolute; left: 50%; top: 9%; width: 3px; height: 24%; margin-left: -1.5px; border-radius: 2px; background: rgba(255, 255, 255, 0.85); }
 .disco__bollino span { width: 11%; aspect-ratio: 1; border-radius: 50%; background: var(--bg); }
-.disco__nome { font-size: clamp(2rem, 3.4vw, 3.4rem); font-weight: 850; font-stretch: 80%; line-height: 0.92; letter-spacing: -0.035em; color: var(--white); }
-.disco__testo { font-size: var(--fs-s); line-height: 1.25; color: var(--ink); max-width: 36ch; }
+.disco__nome { width: var(--S); font-size: clamp(2rem, 3.4vw, 3.4rem); font-weight: 850; font-stretch: 80%; line-height: 0.92; letter-spacing: -0.035em; color: var(--white); }
+.disco__testo { width: var(--S); font-size: var(--fs-s); line-height: 1.25; color: var(--ink); }
 .dischi__cta { margin-top: 8vh; }
-.dischi__cta .btn-elastic { grid-column: 1 / -1; justify-self: start; }
+.dischi__cta .btn-elastic { grid-column: 1 / -1; justify-self: center; }
 
 /* ==========================================================================
    Business: scorrimento orizzontale
@@ -482,8 +494,8 @@ main > section.intro { z-index: 3; background: transparent; }
 
   .dischi__head .label, .dischi__titolo { grid-column: 1 / -1; }
   .dischi__head .label { margin-bottom: 1.2rem; }
-  .dischi__lista { grid-template-columns: 1fr; }
-  .disco__art { width: 92%; }
+  .dischi__lista { --S: min(60vw, 280px); flex-direction: column; align-items: center; gap: 4rem; }
+  .disco { --quanto: 0.4; }
   .biz__intro { width: 82vw; }
   .tier { width: 82vw; height: auto; grid-template-columns: 1fr; }
   .tier__photo { height: 34vh; }
