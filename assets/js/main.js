@@ -6,7 +6,7 @@
    ========================================================================== */
 (() => {
   const { gsap, ScrollTrigger, SplitText, CustomEase } = window;
-  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, window.MorphSVGPlugin);
+  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = window.matchMedia('(max-width: 900px)').matches;
@@ -246,30 +246,50 @@
     ScrollTrigger.refresh();
   });
 
-  /* ---------------- Private: righe con foto che segue il cursore ---------------- */
-  const float = $('.svc__float'); const floatImg = $('img', float);
-  const fx = gsap.quickTo(float, 'x', { duration: 0.6, ease: 'power3' });
-  const fy = gsap.quickTo(float, 'y', { duration: 0.6, ease: 'power3' });
-  const frot = gsap.quickTo(float, 'rotate', { duration: 0.8, ease: 'power3' });
-  let lastX = 0;
-  $$('.row').forEach((row, k) => {
-    gsap.from(row, { opacity: 0, y: 50, duration: 1.2, delay: k * 0.08, scrollTrigger: { trigger: '.svc__rows', start: 'top 85%' } });
-    const name = $('.row__name', row);
-    row.addEventListener('pointerenter', () => {
-      floatImg.src = row.dataset.img;
-      gsap.to(float, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' });
-      gsap.to(name, { '--wdth': 118, duration: 1, ease: 'elastic.out(1, 0.35)' });
+  /* ---------------- Private: il vinile gira con lo scroll, ogni terzo cambia evento ---------------- */
+  (() => {
+    const foto = $$('.vin__photo'), voci = $$('.vin__item'), barre = $$('.vin__bar i');
+    const anello = $('.vin__ring-text'), giro = $('.vin__ring'), faccia = $('.vin__face');
+    let attivo = 0;
+    const mostra = (i) => {
+      if (i === attivo) return;
+      const verso = i > attivo ? 1 : -1;
+      const prima = attivo; attivo = i;
+      // la nuova foto si apre dal centro, come il cerchio blu del logo
+      foto.forEach((f, k) => { f.style.zIndex = k === i ? 2 : k === prima ? 1 : 0; });
+      gsap.fromTo(foto[i], { clipPath: 'circle(0% at 50% 50%)' }, {
+        clipPath: 'circle(75% at 50% 50%)', duration: 1.1, ease: 'expo.inOut', overwrite: true,
+        onComplete: () => foto.forEach((f, k) => { if (k !== attivo) gsap.set(f, { clipPath: 'circle(0% at 50% 50%)' }); }),
+      });
+      gsap.fromTo($('img', foto[i]), { scale: 1.3, rotate: -20 * verso }, { scale: 1, rotate: 0, duration: 1.3, ease: 'expo.out' });
+      // il nome lungo il bordo sparisce e torna con quello nuovo
+      const n = voci[i].dataset.nome;
+      gsap.timeline()
+        .to(anello, { opacity: 0, duration: 0.25, ease: 'power2.in' })
+        .add(() => { anello.textContent = (n + '    ').repeat(4); })
+        .to(anello, { opacity: 1, duration: 0.5, ease: 'power2.out' });
+      // testo a fianco: sale il nome nuovo
+      voci.forEach((v, k) => v.classList.toggle('is-on', k === i));
+      gsap.fromTo($('.vin__name span', voci[i]), { yPercent: 105 * verso }, { yPercent: 0, duration: 0.9, ease: 'expo.out' });
+      gsap.fromTo($('p', voci[i]), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, delay: 0.1 });
+      barre.forEach((b, k) => b.classList.toggle('on', k <= i));
+    };
+    ScrollTrigger.create({
+      trigger: '.vin', start: 'top top', end: () => '+=' + window.innerHeight * 2.4,
+      pin: '.vin__pin', scrub: true,
+      onUpdate: (self) => {
+        const p = self.progress;
+        // il disco gira come su un piatto, la scritta intorno in senso opposto e più lenta
+        gsap.set(faccia, { rotate: p * 720 });
+        gsap.set(giro, { rotate: -p * 200 });
+        mostra(Math.min(2, Math.floor(p * 3)));
+      },
     });
-    row.addEventListener('pointerleave', () => {
-      gsap.to(float, { opacity: 0, scale: 0.6, duration: 0.5, ease: 'power3.out' });
-      gsap.to(name, { '--wdth': 94, duration: 0.8, ease: 'elastic.out(1, 0.45)' });
-    });
-    row.addEventListener('pointermove', (e) => {
-      const w = float.offsetWidth, h = float.offsetHeight;
-      fx(e.clientX - w / 2); fy(e.clientY - h / 2);
-      frot(gsap.utils.clamp(-12, 12, (e.clientX - lastX) * 0.6)); lastX = e.clientX;
-    });
-  });
+    // entrata della sezione
+    gsap.from('.vin__disc', { scale: 0.7, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.vin', start: 'top 70%' } });
+    gsap.from('.vin__title span', { yPercent: 100, opacity: 0, stagger: 0.1, duration: 1.2, scrollTrigger: { trigger: '.vin', start: 'top 70%' } });
+    gsap.from('.vin__info > *', { y: 30, opacity: 0, stagger: 0.08, duration: 1.1, scrollTrigger: { trigger: '.vin', start: 'top 60%' } });
+  })();
 
   /* ---------------- Business: scorrimento orizzontale ---------------- */
   const track = $('.biz__track');

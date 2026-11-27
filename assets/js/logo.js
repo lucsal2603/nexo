@@ -87,15 +87,17 @@
      Caricamento: la console diventa il logo (stessa idea di Pronto Staff,
      dove vassoio e bicchieri diventano il "+").
      1. si disegnano due piatti e il crossfader: i piatti girano, il fader mixa
-     2. dal centro partono due fasci di luce che si muovono come teste mobili
+     2. tra i piatti compare la forma d'onda della musica: quando il fader va
+        a sinistra suona più forte la traccia di sinistra, e viceversa
      3. tutto si fonde nel simbolo: piatto sinistro = cerchio grigio grande,
-        piatto destro = cerchio piccolo, manopola = puntino, faro = cerchio blu,
-        fasci incrociati = clessidra nera
+        piatto destro = cerchio piccolo, manopola = puntino, cerchio blu al
+        centro; la forma d'onda prende la sagoma del crossfade (una traccia
+        sfuma al centro e lì entra l'altra) e diventa la clessidra nera
      4. il simbolo scivola al suo posto, linea e scritte salgono da sotto
      ------------------------------------------------------------------------ */
   const BOW = 'M44,22 C58,30 68,52 80,53.3 C88,53.7 97,37.5 110,36.6 A33,33 0 0 1 110,71.4 C97,70.5 88,54.7 80,54.7 C68,56 58,78 44,86 A43,43 0 0 1 44,22 Z';
-  // due fasci stretti che partono dal centro della console (diventeranno la clessidra)
-  const BEAMS = 'M-4,42 C30,48 60,53 80,53.6 C100,53 130,49 164,45 L164,63 C130,59 100,55 80,54.4 C60,55 30,60 -4,66 Z';
+  // barre della forma d'onda: da x 30 a 116, passo 2.4
+  const WAVE_X = Array.from({ length: 37 }, (_, i) => 30.6 + i * 2.4);
 
   function jog(cls, cx) {
     return `<g class="${cls}">
@@ -112,12 +114,6 @@
     return `
 <svg class="nexo-logo nexo-scena" viewBox="0 0 414 107" aria-hidden="true">
   <defs>
-    <filter id="sc-glow" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>
-    <radialGradient id="sc-luce" gradientUnits="userSpaceOnUse" cx="80" cy="54" r="88">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
-      <stop offset="0.45" stop-color="#cfe0ff" stop-opacity="0.7"/>
-      <stop offset="1" stop-color="#7fa8ff" stop-opacity="0.05"/>
-    </radialGradient>
     <clipPath id="sc-clip-name"><rect x="170" y="0" width="244" height="72"/></clipPath>
     <clipPath id="sc-clip-sub"><rect x="170" y="74" width="244" height="33"/></clipPath>
   </defs>
@@ -129,9 +125,8 @@
       <rect class="sc-knob" x="71" y="90" width="8" height="12" rx="1.6" fill="${TEXT}"/>
     </g>
     <circle class="sc-blue" cx="73" cy="54" r="0" fill="${BLUE}"/>
-    <path class="sc-glow" d="${BEAMS}" fill="#3d7bff" filter="url(#sc-glow)" opacity="0"/>
-    <path class="sc-beams" d="${BEAMS}" fill="url(#sc-luce)" opacity="0"/>
-    <path class="sc-bow" d="${BEAMS}" fill="${INK}" opacity="0"/>
+    <g class="sc-wave">${WAVE_X.map((x) => `<line x1="${x}" y1="54" x2="${x}" y2="54" stroke="#9cc0ff" stroke-width="1.4" stroke-linecap="round"/>`).join('')}</g>
+    <path class="sc-bow" d="${BOW}" fill="${INK}" opacity="0"/>
   </g>
   <line class="nl-line" x1="163" y1="3" x2="163" y2="104" stroke="${GREY}" stroke-width="1.6"/>
   <g clip-path="url(#sc-clip-name)"><text class="nl-name" x="178" y="66" fill="${TEXT}" font-size="64" textLength="218" lengthAdjust="spacingAndGlyphs">NEXO</text></g>
@@ -149,7 +144,25 @@
     const details = qq('.sc-groove, .sc-label, .sc-tick');
     const ticks = qq('.sc-tick');
     const knob = q('.sc-knob'), track = q('.sc-track');
-    const beams = q('.sc-beams'), glow = q('.sc-glow'), bow = q('.sc-bow');
+    const bow = q('.sc-bow');
+    const bars = qq('.sc-wave line');
+    // sagoma del crossfade: per ogni barra, metà altezza della clessidra in quel punto
+    const env = WAVE_X.map((x) => {
+      if (!bow.isPointInFill) return 18;
+      for (let y = 0; y <= 54; y += 0.5) {
+        const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+        if (bow.isPointInFill(pt)) return 54 - y;
+      }
+      return 0.6;
+    });
+    // altezze "suonate": la traccia del lato verso cui sta il fader suona più forte
+    const n = bars.length;
+    const play = (lato) => bars.map((_, i) => {
+      const pos = i / (n - 1);
+      const peso = lato === 'sx' ? 1.15 - pos * 0.9 : lato === 'dx' ? 0.25 + pos * 0.9 : 0.7;
+      return Math.max(1.5, (6 + Math.random() * 22) * peso);
+    });
+    const onde = (h) => ({ attr: { y1: (i) => 54 - h[i], y2: (i) => 54 + h[i] } });
 
     // il simbolo parte al centro della scena, più grande
     gsap.set(mark, { x: 132, scale: 1.22, svgOrigin: '75 54' });
@@ -159,7 +172,6 @@
     gsap.set(knob, { opacity: 0, y: 8 });
     gsap.set(q('.nl-line'), { scaleY: 0, svgOrigin: '163 54' });
     gsap.set([q('.nl-name'), q('.nl-sub')], { y: 80 });
-    gsap.set([beams, glow, bow], { rotation: 0, svgOrigin: '80 54' });
 
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
     // 1. la console si disegna
@@ -173,13 +185,14 @@
       .to(knob, { x: -13, duration: 0.35, ease: 'power2.inOut' }, 1.1)
       .to(knob, { x: 13, duration: 0.45, ease: 'power2.inOut' }, 1.45)
       .to(knob, { x: 0, duration: 0.35, ease: 'power2.inOut' }, 1.9)
-      // 2. si accendono i fasci di luce e si muovono come teste mobili
-      .to(beams, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 1.75)
-      .to(glow, { opacity: 0.85, duration: 0.3, ease: 'power2.out' }, 1.75)
-      .fromTo([beams, glow], { scaleX: 0.05 }, { scaleX: 1, duration: 0.55, ease: 'expo.out' }, 1.75)
-      .to([beams, glow, bow], { rotation: 16, duration: 0.4, ease: 'sine.inOut' }, 2.0)
-      .to([beams, glow, bow], { rotation: -12, duration: 0.5, ease: 'sine.inOut' }, 2.4)
-      .to([beams, glow, bow], { rotation: 0, duration: 0.4, ease: 'sine.inOut' }, 2.9)
+      // 2. la forma d'onda: le due tracce che suonano e si mixano col fader
+      .to(bars, { ...onde(play('mix')), duration: 0.35, ease: 'power2.out', stagger: { each: 0.008, from: 'center' } }, 0.95)
+      .to(bars, { ...onde(play('sx')), duration: 0.3, ease: 'power1.inOut', stagger: 0.004 }, 1.15)
+      .to(bars, { ...onde(play('sx')), duration: 0.25, ease: 'power1.inOut', stagger: 0.004 }, 1.42)
+      .to(bars, { ...onde(play('dx')), duration: 0.3, ease: 'power1.inOut', stagger: 0.004 }, 1.62)
+      .to(bars, { ...onde(play('dx')), duration: 0.25, ease: 'power1.inOut', stagger: 0.004 }, 1.88)
+      .to(bars, { ...onde(play('mix')), duration: 0.3, ease: 'power1.inOut', stagger: 0.004 }, 2.1)
+      .to(bars, { ...onde(play('mix')), duration: 0.3, ease: 'power1.inOut', stagger: 0.004 }, 2.4)
       // 3. tutto si fonde nel simbolo
       .to(q('.sc-blue'), { attr: { r: 43 }, duration: 0.9, ease: 'elastic.out(1, 0.6)' }, 2.85)
       .to(q('.sc-jogL .sc-fill'), { attr: { cx: 34, r: 34 }, opacity: 1, duration: 0.8, ease: 'power3.inOut' }, 2.8)
@@ -191,10 +204,11 @@
       // la manopola del crossfader diventa il puntino
       .to(knob, { attr: { x: 133, y: 49, width: 10, height: 10, rx: 5 }, x: 0, y: 0, duration: 0.85, ease: 'power3.inOut' }, 2.85)
       .to(knob, { fill: GREY, duration: 0.5 }, 3.1)
-      // i fasci diventano la clessidra nera
-      .to([beams, glow, bow], { morphSVG: BOW, duration: 0.85, ease: 'power3.inOut' }, 2.95)
-      .to(bow, { opacity: 1, duration: 0.55, ease: 'power2.inOut' }, 3.15)
-      .to([beams, glow], { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 3.15)
+      // la forma d'onda prende la sagoma del crossfade, le barre si toccano e diventano la clessidra
+      .to(bars, { ...onde(env), duration: 0.7, ease: 'power3.inOut', stagger: { each: 0.006, from: 'center' } }, 2.75)
+      .to(bars, { attr: { 'stroke-width': 3.2 }, stroke: INK, duration: 0.5, ease: 'power2.inOut' }, 3.2)
+      .to(bow, { opacity: 1, duration: 0.35, ease: 'power2.inOut' }, 3.55)
+      .to(q('.sc-wave'), { opacity: 0, duration: 0.3 }, 3.75)
       // 4. il simbolo va al suo posto, poi linea e scritte
       .to(mark, { x: 0, scale: 1, duration: 1.0, ease: 'expo.inOut' }, 3.65)
       .to(q('.nl-line'), { scaleY: 1, duration: 0.8, ease: 'expo.inOut' }, 4.15)

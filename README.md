@@ -16,6 +16,6 @@ Poi aprire http://localhost:8000 (va servito via http: aperto con doppio clic, i
 - `assets/js/hero3d.js`: wordmark cromato 3D dell'hero (sta sopra la foto delle scale con fusione screen, come in Ascension)
 - `assets/js/stage.js`: foto dei riquadri (o luci da palco generative se manca la foto)
 - `assets/img/`: foto ridimensionate per il web
-- `vendor/`: librerie in locale (GSAP 3.15 con MorphSVG, Lenis, Three.js)
+- `vendor/`: librerie in locale (GSAP 3.15, Lenis, Three.js)
 
 Dati mancanti e cose da confermare: vedi `DA-VERIFICARE.md`.
