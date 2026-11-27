@@ -1,11 +1,12 @@
 /* ==========================================================================
    Regia generale: Lenis + GSAP/ScrollTrigger/SplitText.
-   Intro, navigazione, reveal di testo, media, galleria orizzontale,
-   tracklist con anteprima, sequencer, marquee, footer.
+   Caricamento (la console diventa il logo), navigazione, hero come in
+   Ascension, reveal di testo, foto, Business in orizzontale, marquee,
+   Academy, contatti.
    ========================================================================== */
 (() => {
   const { gsap, ScrollTrigger, SplitText, CustomEase } = window;
-  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, window.MorphSVGPlugin);
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = window.matchMedia('(max-width: 900px)').matches;
@@ -19,7 +20,7 @@
   /* ---------------- Logo SVG ovunque serva ---------------- */
   $$('[data-logo]').forEach((el, i) => {
     const kind = el.dataset.logo;
-    el.innerHTML = window.NexoLogo.markup('l' + i, { animated: kind === 'intro', words: kind !== 'mark' });
+    el.innerHTML = kind === 'scena' ? window.NexoLogo.scenaMarkup() : window.NexoLogo.markup('l' + i);
   });
 
   /* ---------------- Grana ---------------- */
@@ -107,82 +108,43 @@
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
-  /* ---------------- Intro ---------------- */
-  const loader = $('.loader');
-  const bar = $('.loader__bar span');
-  const loaderLogo = $('.loader__logo');
-  // il logo si compone: cerchi liquidi, clessidra, linea, scritta
-  const logoReady = new Promise((res) => {
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
-      if (reduced) return res();
-      window.__logoTl = window.NexoLogo.intro($('svg', loaderLogo)).eventCallback('onComplete', res);
-    });
-  });
-
-  const progress = { v: 0 };
-  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-  const heroReady = new Promise((res) => {
-    if (window.__heroReady) res();
-    window.addEventListener('hero:ready', res, { once: true });
-    setTimeout(res, 8000); // non restare mai bloccati sull'intro
-  });
-  gsap.to(progress, { v: 0.7, duration: 1.6, ease: 'power2.out', onUpdate: () => gsap.set(bar, { scaleX: progress.v }) });
-  Promise.all([fontsReady, heroReady, logoReady]).then(() => {
-    gsap.to(progress, {
-      v: 1, duration: 0.6, ease: 'power2.inOut', delay: 0.3,
-      onUpdate: () => gsap.set(bar, { scaleX: progress.v }),
-      onComplete: showEnter,
-    });
-  });
-
-  function showEnter() {
-    gsap.to('.loader__bar', { opacity: 0, duration: 0.5 });
-    gsap.fromTo('.loader__enter .btn-elastic', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 1.1 });
-    gsap.to('.loader__hint', { opacity: 1, delay: 0.4, duration: 1 });
-    $('[data-enter="audio"]').focus({ preventScroll: true });
+  /* ---------------- Caricamento: la console diventa il logo, poi il pannello sale ---------------- */
+  const car = $('.caricamento');
+  function apri() {
+    window.__siteEntered = true;
+    window.dispatchEvent(new Event('site:enter'));
   }
-
-  $$('[data-enter]').forEach((b) => b.addEventListener('click', () => enterSite(b.dataset.enter === 'audio')));
-
-  function enterSite(withAudio) {
-    if (document.body.classList.contains('entered')) return;
-    document.body.classList.add('entered');
-    if (withAudio) { window.Sound.init(); window.Sound.start(); }
-
-    // il logo dell'intro vola al suo posto nella navigazione
-    const from = loaderLogo.getBoundingClientRect();
-    const to = $('.nav__logo').getBoundingClientRect();
-    gsap.set('.nav__logo', { opacity: 0 });
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        loader.remove();
-        document.body.classList.remove('is-loading');
-        lenis?.start();
-        ScrollTrigger.refresh();
-      },
-    });
-    tl.to('.loader__enter .btn-elastic, .loader__hint', { autoAlpha: 0, y: -12, stagger: 0.05, duration: 0.5, ease: 'power2.in' })
-      .to('.loader__bar', { opacity: 0, duration: 0.3 }, 0)
-      .add(() => { window.__siteEntered = true; window.dispatchEvent(new Event('site:enter')); }, 0.2)
-      .to(loader, { backgroundColor: 'rgba(15,16,19,0)', duration: 1.2, ease: 'power2.inOut' }, 0.2)
-      .to(loaderLogo, {
-        x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width,
-        transformOrigin: '0 0', duration: 1.4, ease: 'expo.inOut',
-      }, 0.25)
-      .set('.nav__logo', { opacity: 1 })
-      .set(loaderLogo, { opacity: 0 })
-      .add(heroUiIn, '-=0.5');
+  function fineCaricamento() {
+    car.remove();
+    document.body.classList.remove('is-loading');
+    lenis?.start();
+    ScrollTrigger.refresh();
   }
+  function entra() {
+    if (reduced) { fineCaricamento(); apri(); heroUiIn(); return; }
+    const logo = window.NexoLogo.scena($('.caricamento__scena svg'));
+    window.__logoTl = logo;
+    const tl = gsap.timeline({ onComplete: fineCaricamento });
+    tl.add(logo, 0.15);
+    const fine = 0.15 + logo.duration() + 0.25;
+    // come in Pronto Staff: il logo sale e sparisce, il pannello si alza con il bordo curvo
+    tl.to('.caricamento__scena', { y: -30, opacity: 0, duration: 0.45, ease: 'power2.in' }, fine)
+      .add(apri, fine + 0.1)
+      .to(car, { yPercent: -100, duration: 0.9, ease: 'power4.inOut' }, fine + 0.15)
+      .to('.caricamento__curva path', { attr: { d: 'M0 0 L1000 0 Q500 0 0 0Z' }, duration: 0.9, ease: 'power4.inOut' }, fine + 0.45)
+      .add(heroUiIn, fine + 0.2);
+  }
+  // si parte appena il font è pronto (al massimo dopo 2 secondi)
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 2000))]).then(entra);
 
   function heroUiIn() {
-    const tl = gsap.timeline({ delay: 0.6 });
-    tl.from('.nav__links a, .nav__cta, .nav__menu', { yPercent: -120, opacity: 0, stagger: 0.06, duration: 1.2 })
+    const tl = gsap.timeline({ delay: 0.3 });
+    tl.from('.nav__logo', { y: -20, opacity: 0, duration: 1.1 }, 0)
+      .from('.nav__links a, .nav__cta, .nav__menu', { yPercent: -120, opacity: 0, stagger: 0.06, duration: 1.2 }, 0)
       .from('.nav__credits p', { opacity: 0, y: -10, stagger: 0.07, duration: 1 }, '-=1')
       .from('.hero__side span', { yPercent: 110, duration: 1 }, '-=0.6')
       .from('[data-hero-ui]', { opacity: 0, y: 14, stagger: 0.1, duration: 1 }, '-=0.6')
-      .fromTo('.hero__stairs', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, ease: 'expo.out', clearProps: 'clipPath' }, 0.1)
-      .to('.player', { opacity: 1, y: 0, duration: 1.2, ease: 'elastic.out(1, 0.6)' }, '-=0.8');
+      .fromTo('.hero__stairs', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, ease: 'expo.out', clearProps: 'clipPath' }, 0.1);
   }
 
   /* ---------------- Hero allo scroll (come in Ascension: niente pin) ---------------- */
@@ -297,7 +259,6 @@
       floatImg.src = row.dataset.img;
       gsap.to(float, { opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' });
       gsap.to(name, { '--wdth': 118, duration: 1, ease: 'elastic.out(1, 0.35)' });
-      window.Sound.preview(row.dataset.preset);
     });
     row.addEventListener('pointerleave', () => {
       gsap.to(float, { opacity: 0, scale: 0.6, duration: 0.5, ease: 'power3.out' });
@@ -308,26 +269,6 @@
       fx(e.clientX - w / 2); fy(e.clientY - h / 2);
       frot(gsap.utils.clamp(-12, 12, (e.clientX - lastX) * 0.6)); lastX = e.clientX;
     });
-  });
-
-  /* ---------------- Mini player ---------------- */
-  const player = $('.player');
-  player.addEventListener('click', () => (window.Sound.playing ? window.Sound.stop() : window.Sound.start()));
-  window.addEventListener('sound:state', (e) => {
-    const on = e.detail.playing;
-    player.classList.toggle('is-playing', on);
-    player.setAttribute('aria-pressed', on);
-    player.querySelector('use').setAttribute('href', on ? '#i-pause' : '#i-play');
-    const sp = $('.seq__play');
-    sp.setAttribute('aria-pressed', on);
-    sp.querySelector('span').textContent = on ? 'Ferma' : 'Suona';
-  });
-  window.addEventListener('seq:load', (e) => {
-    const title = $('.player__title');
-    gsap.timeline()
-      .to(title, { yPercent: -100, opacity: 0, duration: 0.25, ease: 'power2.in' })
-      .add(() => { title.textContent = e.detail.title; })
-      .fromTo(title, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6 });
   });
 
   /* ---------------- Business: scorrimento orizzontale ---------------- */
@@ -346,115 +287,6 @@
     gsap.from($$('.tier__body > *', tier), { x: 80, opacity: 0, stagger: 0.08, ease: 'none', scrollTrigger: { ...st, start: 'left 85%', end: 'left 35%' } });
     gsap.from($$('.tier__meter i.on', tier), { scaleX: 0, transformOrigin: 'left', stagger: 0.1, ease: 'none', scrollTrigger: { ...st, start: 'left 70%', end: 'left 40%' } });
   });
-
-  /* ---------------- Sequencer ---------------- */
-  const S = window.Sound;
-  const grid = $('.seq__grid');
-  const cells = {};
-  S.rows.forEach((row) => {
-    const r = document.createElement('div'); r.className = 'seq__row'; r.setAttribute('role', 'row');
-    r.innerHTML = `<span class="seq__row-name" role="rowheader">${row.name}</span>`;
-    cells[row.id] = [];
-    for (let i = 0; i < 16; i++) {
-      const b = document.createElement('button');
-      b.className = 'step'; b.dataset.row = row.id; b.dataset.i = i;
-      b.setAttribute('role', 'gridcell');
-      b.setAttribute('aria-label', `${row.name}, passo ${i + 1}`);
-      b.addEventListener('click', () => {
-        S.init();
-        const on = S.toggle(row.id, i);
-        paint();
-        gsap.fromTo(b, { scale: on ? 0.7 : 1.1 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1.2, 0.4)' });
-        if (on && !S.playing) {
-          const t = S.ctx.currentTime + 0.01;
-          if (row.id === 'kick') S.kick(t); else if (row.id === 'snare') S.snare(t); else if (row.id === 'hat') S.hat(t);
-          else if (row.id === 'bass') S.bass(t, 33, 0.2); else S.bell(t, 69 + (S.melody[i] || 0));
-        }
-      });
-      r.appendChild(b); cells[row.id].push(b);
-    }
-    grid.appendChild(r);
-  });
-  function paint() {
-    S.rows.forEach((row) => cells[row.id].forEach((b, i) => {
-      b.classList.toggle('is-on', S.pattern[row.id][i]);
-      b.setAttribute('aria-pressed', S.pattern[row.id][i]);
-    }));
-  }
-  paint();
-
-  let head = -1;
-  window.addEventListener('seq:step', (e) => {
-    const i = e.detail.step;
-    S.rows.forEach((row) => {
-      if (head >= 0) cells[row.id][head].classList.remove('is-head');
-      cells[row.id][i].classList.add('is-head');
-    });
-    head = i;
-  });
-  window.addEventListener('sound:state', (e) => {
-    if (!e.detail.playing && head >= 0) { S.rows.forEach((row) => cells[row.id][head].classList.remove('is-head')); head = -1; }
-  });
-
-  const bpmIn = $('.seq__bpm input'); const bpmOut = $('.seq__bpm output');
-  bpmIn.addEventListener('input', () => { S.setBpm(+bpmIn.value); bpmOut.textContent = bpmIn.value; });
-  window.addEventListener('seq:load', (e) => {
-    bpmIn.value = e.detail.bpm; bpmOut.textContent = e.detail.bpm;
-    $$('[data-preset]').forEach((b) => b.classList.toggle('is-on', b.dataset.preset === e.detail.id));
-    paint();
-    gsap.fromTo('.step.is-on', { scale: 0.4 }, { scale: 1, duration: 0.8, stagger: { each: 0.006, from: 'start' }, ease: 'elastic.out(1, 0.5)' });
-  });
-  $('.seq__play').addEventListener('click', () => (S.playing ? S.stop() : S.start()));
-  $$('[data-preset]').forEach((b) => b.addEventListener('click', () => { S.load(b.dataset.preset); S.start(); }));
-  $('[data-seq="clear"]').addEventListener('click', () => { S.clear(); paint(); });
-  $('[data-seq="random"]').addEventListener('click', () => {
-    S.randomize(); paint();
-    gsap.fromTo('.step.is-on', { scale: 0.3 }, { scale: 1, duration: 0.8, stagger: { each: 0.008, from: 'random' }, ease: 'elastic.out(1, 0.5)' });
-  });
-
-  // entrata della griglia: i passi arrivano a onda
-  gsap.from('.step', {
-    opacity: 0, scale: 0.5, duration: 0.9, ease: 'back.out(2)',
-    stagger: { grid: [5, 16], from: 'start', amount: 0.9, axis: null },
-    scrollTrigger: { trigger: '.seq__grid', start: 'top 80%' },
-  });
-  gsap.from('.seq__controls > *', {
-    opacity: 0, y: 24, stagger: 0.08, duration: 1,
-    scrollTrigger: { trigger: '.seq__panel', start: 'top 80%' },
-  });
-
-  // Oscilloscopio di sfondo
-  (() => {
-    const c = $('.seq__scope'); const ctx = c.getContext('2d');
-    let vis = false, data = null;
-    new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) requestAnimationFrame(draw); }).observe(c);
-    const size = () => { c.width = c.clientWidth; c.height = c.clientHeight; };
-    size(); window.addEventListener('resize', size);
-    function draw(now) {
-      if (!vis) return;
-      requestAnimationFrame(draw);
-      const w = c.width, h = c.height;
-      ctx.clearRect(0, 0, w, h);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = 'rgba(201,203,255,0.55)';
-      ctx.beginPath();
-      if (S.analyser && S.playing) {
-        if (!data) data = new Uint8Array(S.analyser.fftSize);
-        S.analyser.getByteTimeDomainData(data);
-        for (let i = 0; i < data.length; i += 2) {
-          const x = (i / data.length) * w; const y = h * 0.62 + ((data[i] - 128) / 128) * h * 0.28;
-          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-        }
-      } else {
-        const t = now / 1000;
-        for (let x = 0; x <= w; x += 6) {
-          const y = h * 0.62 + Math.sin(x * 0.008 + t * 1.4) * 10 * Math.sin(x * 0.002 + t * 0.4);
-          x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-        }
-      }
-      ctx.stroke();
-    }
-  })();
 
   /* ---------------- Marquee guidato dalla velocità di scroll ---------------- */
   (() => {
@@ -511,7 +343,7 @@
 
   // Etichette e intro della sezione: piccola salita
   $$('.label').forEach((l) => {
-    if (l.closest('.nav, .loader, .menu, .player')) return;
+    if (l.closest('.nav, .caricamento, .menu')) return;
     gsap.from(l, { opacity: 0, y: 16, duration: 1, scrollTrigger: { trigger: l, start: 'top 90%' } });
   });
 

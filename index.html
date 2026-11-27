@@ -26,15 +26,11 @@
   <canvas class="grain" aria-hidden="true"></canvas>
   <canvas id="gl" aria-hidden="true"></canvas>
 
-  <!-- ============ INTRO ============ -->
-  <div class="loader" role="dialog" aria-label="Benvenuto">
-    <div class="loader__logo" data-logo="intro"></div>
-    <div class="loader__bar"><span></span></div>
-    <div class="loader__enter">
-      <button class="btn-elastic" data-enter="audio" data-elastic><span>Entra con l'audio</span></button>
-      <button class="btn-elastic btn-elastic--ghost" data-enter="mute" data-elastic><span>Entra in silenzio</span></button>
-    </div>
-    <p class="loader__hint">Il sito suona: meglio con le cuffie</p>
+  <!-- ============ CARICAMENTO: la console diventa il logo ============ -->
+  <div class="caricamento" aria-hidden="true">
+    <div class="caricamento__fondo"></div>
+    <svg class="caricamento__curva" preserveAspectRatio="none" viewBox="0 0 1000 300"><path d="M0 0 L1000 0 Q500 300 0 0Z"/></svg>
+    <div class="caricamento__scena" data-logo="scena"></div>
   </div>
 
   <!-- ============ NAVIGAZIONE ============ -->
@@ -44,7 +40,6 @@
       <a href="#private" class="roll" data-scroll-to="#private"><span>Private</span></a>
       <a href="#business" class="roll" data-scroll-to="#business"><span>Business</span></a>
       <a href="#academy" class="roll" data-scroll-to="#academy"><span>Academy</span></a>
-      <a href="#console" class="roll" data-scroll-to="#console"><span>Console</span></a>
     </nav>
     <div class="nav__credits">
       <p><strong>NEXO</strong> Events &amp; Media</p>
@@ -62,7 +57,6 @@
       <a href="#private" data-scroll-to="#private"><span>Private</span></a>
       <a href="#business" data-scroll-to="#business"><span>Business</span></a>
       <a href="#academy" data-scroll-to="#academy"><span>Academy</span></a>
-      <a href="#console" data-scroll-to="#console"><span>Console</span></a>
       <a href="#contatti" data-scroll-to="#contatti"><span>Contatti</span></a>
     </nav>
     <div class="menu__foot">
@@ -71,14 +65,6 @@
       <a href="mailto:informazioni@nexoeventsemedia.com" class="roll"><span>informazioni@nexoeventsemedia.com</span></a>
     </div>
   </div>
-
-  <!-- Mini player: suona il giro della console -->
-  <button class="player" aria-label="Ascolta il giro della console" aria-pressed="false">
-    <span class="player__thumb" aria-hidden="true" data-logo="mark"></span>
-    <span class="player__meta"><strong class="player__title">Aperitivo</strong><span>Console NEXO</span></span>
-    <span class="player__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <svg class="player__icon"><use href="#i-play"/></svg>
-  </button>
 
   <main id="top">
 
@@ -118,15 +104,15 @@
         <h2 class="big svc__title" data-reveal="lines">Per i momenti che contano. Raccontaci la tua idea e la trasformiamo in un'esperienza che gli ospiti si ricorderanno.</h2>
       </div>
       <ul class="svc__rows">
-        <li class="row" data-img="assets/img/dj-ritratto.jpg" data-preset="festa">
+        <li class="row" data-img="assets/img/dj-ritratto.jpg">
           <span class="row__name">Compleanni</span>
           <p class="row__text">Vitalità, beat coinvolgenti e controllo della pista: un DJ set dinamico, studiato su misura per te e i tuoi ospiti, per un party che lascerà tutti senza parole.</p>
         </li>
-        <li class="row" data-img="assets/img/dj-concentrato.jpg" data-preset="aperitivo">
+        <li class="row" data-img="assets/img/dj-concentrato.jpg">
           <span class="row__name">Matrimoni</span>
           <p class="row__text">Dall'eleganza del ricevimento all'energia del party finale, creiamo la colonna sonora perfetta per il vostro giorno speciale.</p>
         </li>
-        <li class="row" data-img="assets/img/dj-set.jpg" data-preset="club">
+        <li class="row" data-img="assets/img/dj-set.jpg">
           <span class="row__name">Eventi privati</span>
           <p class="row__text">Feste di laurea, anniversari o party esclusivi: portiamo l'eccellenza musicale e tecnica in ogni location, per un evento unico.</p>
         </li>
@@ -201,32 +187,6 @@
     <section class="marquee" aria-hidden="true">
       <div class="marquee__row">
         <span>Compleanni</span><svg><use href="#i-spark"/></svg><span>Matrimoni</span><svg><use href="#i-spark"/></svg><span>Eventi privati</span><svg><use href="#i-spark"/></svg><span>Locali</span><svg><use href="#i-spark"/></svg><span>Aziende</span><svg><use href="#i-spark"/></svg><span>Academy</span><svg><use href="#i-spark"/></svg>
-      </div>
-    </section>
-
-    <!-- ============ CONSOLE (sequencer) ============ -->
-    <section class="seq" id="console">
-      <canvas class="seq__scope" aria-hidden="true"></canvas>
-      <div class="seq__head grid">
-        <p class="label">Console</p>
-        <h2 class="big seq__title" data-reveal="lines">Mettiti alla console. Accendi i passi, cambia il tempo e costruisci il tuo giro, dall'aperitivo al picco della serata.</h2>
-      </div>
-      <div class="seq__panel">
-        <div class="seq__controls">
-          <button class="btn-elastic seq__play" data-elastic aria-pressed="false"><span>Suona</span></button>
-          <label class="seq__bpm"><span>Tempo <output>118</output> bpm</span><input type="range" min="96" max="160" value="118"></label>
-          <div class="seq__presets" role="group" aria-label="Momento della serata">
-            <button data-preset="aperitivo" class="roll is-on"><span>Aperitivo</span></button>
-            <button data-preset="festa" class="roll"><span>Festa</span></button>
-            <button data-preset="club" class="roll"><span>Club</span></button>
-            <button data-preset="climax" class="roll"><span>Climax</span></button>
-          </div>
-          <div class="seq__tools">
-            <button data-seq="random" class="roll"><span>Mescola</span></button>
-            <button data-seq="clear" class="roll"><span>Svuota</span></button>
-          </div>
-        </div>
-        <div class="seq__grid" role="grid" aria-label="Passi della console"></div>
       </div>
     </section>
 
@@ -370,9 +330,9 @@
   <script src="vendor/ScrollTrigger.min.js"></script>
   <script src="vendor/SplitText.min.js"></script>
   <script src="vendor/CustomEase.min.js"></script>
+  <script src="vendor/MorphSVGPlugin.min.js"></script>
   <script src="vendor/lenis.min.js"></script>
   <script src="assets/js/logo.js"></script>
-  <script src="assets/js/audio.js"></script>
   <script src="assets/js/stage.js"></script>
   <script src="assets/js/main.js"></script>
   <script type="module" src="assets/js/hero3d.js"></script>

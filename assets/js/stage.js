@@ -1,7 +1,7 @@
 /* ==========================================================================
    Media: se l'elemento ha una foto (data-src) o un video (data-video) li
    carica; altrimenti disegna "luci da palco" generative su canvas 2D, con
-   fasci che ruotano, foschia e la sagoma del pubblico. Si accendono sui beat.
+   fasci che ruotano, foschia e la sagoma del pubblico.
    Disegna solo quando il riquadro è visibile.
    ========================================================================== */
 (() => {
@@ -12,11 +12,7 @@
   };
 
   const instances = [];
-  let flash = 0;
-  window.addEventListener('beat', (e) => {
-    if (e.detail.type === 'kick') flash = 1;
-    else if (e.detail.type === 'snare') flash = Math.max(flash, 0.6);
-  });
+  let flash = 0; // lampo delle luci da palco (resta a zero: niente più musica)
 
   function makeCrowd(n) {
     const heads = [];

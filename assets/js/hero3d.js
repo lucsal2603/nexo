@@ -6,7 +6,7 @@
    - all'ingresso: la camera parte vicina e si allontana ("dezoom")
      mentre le lettere arrivano dal fondo una dopo l'altra;
    - allo scroll: le lettere si aprono e salgono via;
-   - segue il puntatore e pulsa sui beat del sequencer.
+   - segue il puntatore.
    ========================================================================== */
 import * as THREE from 'three';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
@@ -220,7 +220,7 @@ async function init() {
   const S = {
     intro: 0,   // 0 = camera dentro la luce, 1 = inquadratura finale
     scroll: 0,  // avanzamento dello scroll nell'hero
-    pulse: 0,   // impulso dai beat
+    pulse: 0,   // riserva per un'eventuale luce a impulsi
     sparkle: 0,
   };
   letters.forEach((m) => {
@@ -235,11 +235,6 @@ async function init() {
     pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
   }, { passive: true });
 
-  window.addEventListener('beat', (e) => {
-    const t = e.detail.type;
-    if (t === 'kick') S.pulse = 1;
-    if (t === 'bell') S.sparkle = 1;
-  });
 
   const gsap = window.gsap;
 
@@ -301,7 +296,6 @@ async function init() {
       );
     });
 
-    // luce: pulsa sui beat della console
     const pulse = S.pulse;
     bloom.strength = 0.5 + pulse * 0.4 + p * 0.6;
     bloom.radius = 0.5 + p * 0.25;
