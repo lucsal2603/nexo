@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="it" data-wordmark="NOTTURNO">
+<html lang="it" data-wordmark="NEXO">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Notturno, il primo EP di Nome Artista</title>
-  <meta name="description" content="Notturno è il primo EP di Nome Artista: quattro tracce tra techno, trance e breakbeat.">
-  <meta name="theme-color" content="#121314">
+  <title>NEXO Events &amp; Media, DJ ed eventi su misura</title>
+  <meta name="description" content="NEXO Events & Media: DJ, audio, luci e regia per compleanni, matrimoni, eventi privati, locali e aziende. Academy per nuovi DJ. Sede a Milano.">
+  <meta name="theme-color" content="#0f1013">
+  <link rel="icon" href="assets/img/logo-nexo.png">
   <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/lenis.css">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -15,80 +16,66 @@
 </head>
 <body class="is-loading">
 
-  <!-- Sprite SVG: tutte le icone del sito (niente emoji) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" fill="currentColor"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z" fill="currentColor"/></symbol>
-    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   </svg>
 
-  <!-- Grana da pellicola, sopra a tutto -->
   <canvas class="grain" aria-hidden="true"></canvas>
-
-  <!-- Scena 3D dell'hero -->
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <!-- ============ INTRO ============ -->
   <div class="loader" role="dialog" aria-label="Benvenuto">
-    <div class="loader__cover">
-      <div class="cover">
-        <span class="cover__word">Notturno</span>
-        <span class="cover__slit"></span>
-        <span class="cover__floor"></span>
-        <span class="cover__credit">Nome Artista</span>
-      </div>
-      <div class="loader__bar"><span></span></div>
-    </div>
+    <div class="loader__logo" data-logo="intro"></div>
+    <div class="loader__bar"><span></span></div>
     <div class="loader__enter">
       <button class="btn-elastic" data-enter="audio" data-elastic><span>Entra con l'audio</span></button>
       <button class="btn-elastic btn-elastic--ghost" data-enter="mute" data-elastic><span>Entra in silenzio</span></button>
     </div>
-    <p class="loader__hint">Consigliate le cuffie</p>
+    <p class="loader__hint">Il sito suona: meglio con le cuffie</p>
   </div>
 
   <!-- ============ NAVIGAZIONE ============ -->
   <header class="nav">
-    <a href="#top" class="nav__logo roll" data-scroll-to="#top"><span>Nome Artista</span></a>
+    <a href="#top" class="nav__logo" data-scroll-to="#top" aria-label="NEXO Events &amp; Media, torna su" data-logo="full"></a>
     <nav class="nav__links" aria-label="Principale">
-      <a href="#ascolta" class="roll" data-scroll-to="#ascolta"><span>Ascolta</span></a>
-      <a href="#sequencer" class="roll" data-scroll-to="#sequencer"><span>Sequencer</span></a>
-      <a href="#bio" class="roll" data-scroll-to="#bio"><span>Bio</span></a>
+      <a href="#private" class="roll" data-scroll-to="#private"><span>Private</span></a>
+      <a href="#business" class="roll" data-scroll-to="#business"><span>Business</span></a>
+      <a href="#academy" class="roll" data-scroll-to="#academy"><span>Academy</span></a>
+      <a href="#console" class="roll" data-scroll-to="#console"><span>Console</span></a>
     </nav>
-    <div class="nav__credits" aria-label="Uscita">
-      <p><strong>&laquo;Notturno&raquo;</strong> EP d'esordio</p>
-      <p>Lato A: Notturno, Vetro</p>
-      <p>Lato B: Marea, Ultima corsa</p>
-      <p>Uscita in arrivo</p>
-      <p>Prodotto da Nome Artista</p>
+    <div class="nav__credits">
+      <p><strong>NEXO</strong> Events &amp; Media</p>
+      <p>Musica, eventi, digitale, tech</p>
+      <p>Private, Business, Academy</p>
+      <p>Sede a Milano</p>
     </div>
-    <a href="#uscita" class="nav__cta roll" data-scroll-to="#uscita"><span>Pre-salva</span></a>
+    <a href="#contatti" class="nav__cta roll" data-scroll-to="#contatti"><span>Contatti</span></a>
     <button class="nav__menu roll" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
   </header>
 
   <div class="menu" id="menu" aria-hidden="true">
     <nav class="menu__list" aria-label="Menu">
-      <a href="#ascolta" data-scroll-to="#ascolta"><span>Ascolta</span></a>
-      <a href="#tracce" data-scroll-to="#tracce"><span>Tracce</span></a>
-      <a href="#sequencer" data-scroll-to="#sequencer"><span>Sequencer</span></a>
-      <a href="#bio" data-scroll-to="#bio"><span>Bio</span></a>
-      <a href="#dal-vivo" data-scroll-to="#dal-vivo"><span>Dal vivo</span></a>
-      <a href="#uscita" data-scroll-to="#uscita"><span>Uscita</span></a>
+      <a href="#chi-siamo" data-scroll-to="#chi-siamo"><span>Chi siamo</span></a>
+      <a href="#private" data-scroll-to="#private"><span>Private</span></a>
+      <a href="#business" data-scroll-to="#business"><span>Business</span></a>
+      <a href="#academy" data-scroll-to="#academy"><span>Academy</span></a>
+      <a href="#console" data-scroll-to="#console"><span>Console</span></a>
+      <a href="#contatti" data-scroll-to="#contatti"><span>Contatti</span></a>
     </nav>
     <div class="menu__foot">
-      <a href="#" class="roll"><span>Instagram</span></a>
-      <a href="#" class="roll"><span>YouTube</span></a>
-      <a href="#" class="roll"><span>SoundCloud</span></a>
-      <a href="#" class="roll"><span>Spotify</span></a>
+      <a href="https://www.instagram.com/nexo_eventsemedia" class="roll" target="_blank" rel="noopener"><span>Instagram</span></a>
+      <a href="https://www.facebook.com/people/Nexo-EventseMedia/pfbid02dMwUw2VuqTWshhJnPgFcZVJyZRDS789BXaYSvgmKgBHd6e1hZ63b6JhLxWpJ4bCZl/" class="roll" target="_blank" rel="noopener"><span>Facebook</span></a>
+      <a href="mailto:informazioni@nexoeventsemedia.com" class="roll"><span>informazioni@nexoeventsemedia.com</span></a>
     </div>
   </div>
 
-  <!-- Mini player fisso -->
-  <button class="player" aria-label="Ascolta l'anteprima" aria-pressed="false">
-    <span class="player__thumb" aria-hidden="true"><span></span></span>
-    <span class="player__meta"><strong class="player__title">Notturno</strong><span>Nome Artista</span></span>
+  <!-- Mini player: suona il giro della console -->
+  <button class="player" aria-label="Ascolta il giro della console" aria-pressed="false">
+    <span class="player__thumb" aria-hidden="true" data-logo="mark"></span>
+    <span class="player__meta"><strong class="player__title">Aperitivo</strong><span>Console NEXO</span></span>
     <span class="player__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <svg class="player__icon"><use href="#i-play"/></svg>
   </button>
@@ -97,149 +84,277 @@
 
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
-      <div class="hero__fallback" aria-hidden="true">Notturno</div>
-      <h1 class="sr-only">Notturno, EP d'esordio di Nome Artista</h1>
-      <span class="hero__side hero__side--l"><span>EP</span></span>
-      <span class="hero__side hero__side--r"><span>2026</span></span>
-      <a class="hero__listen roll" href="#" data-hero-ui><span>Ascolta su Spotify</span></a>
-      <p class="hero__scroll" data-hero-ui><span>Scorri per entrare nella luce</span></p>
+      <div class="hero__fallback" aria-hidden="true">Nexo</div>
+      <h1 class="sr-only">NEXO Events &amp; Media. Viviamo emozioni, oltre gli eventi.</h1>
+      <span class="hero__side hero__side--l"><span>Events &amp; Media</span></span>
+      <span class="hero__side hero__side--r"><span>Milano</span></span>
+      <a class="hero__listen roll" href="#contatti" data-scroll-to="#contatti" data-hero-ui><span>Parliamo del tuo evento</span></a>
+      <p class="hero__scroll" data-hero-ui><span>Scorri ed entra nella festa</span></p>
     </section>
 
-    <!-- ============ EP / TRACCE ============ -->
-    <section class="intro grid" id="ascolta">
-      <p class="label">Il disco</p>
-      <p class="big intro__text" data-scrub="words">Quattro tracce scritte di notte, tra lo studio e la strada di casa. Notturno è il primo EP: un disco che parte piano, prende velocità e non si ferma più fino all'alba.</p>
-    </section>
-
-    <section class="notes grid" id="tracce">
-      <article class="note">
-        <p class="label">Lato A<br>Notturno</p>
-        <p class="big" data-reveal="lines">La title track apre il disco con un arpeggio di campane e una cassa che entra quando meno te l'aspetti. È il pezzo da cui è partito tutto.</p>
-      </article>
-      <figure class="media media--note media--a" data-media data-tone="lavanda" data-src="" aria-label="Foto in studio"></figure>
-      <article class="note">
-        <p class="label">Lato A<br>Vetro</p>
-        <p class="big" data-reveal="lines">Vetro è il lato più fragile: una voce tagliata, accordi sospesi e un breakbeat che si spezza a metà.</p>
-      </article>
-      <article class="note">
-        <p class="label">Lato B<br>Marea</p>
-        <p class="big" data-reveal="lines">Marea cresce lenta, come l'acqua di notte. Un basso ipnotico e un pluck che ti tira avanti senza chiedere il permesso.</p>
-      </article>
-      <figure class="media media--note media--b" data-media data-tone="rosso" data-src="" aria-label="Foto dal vivo"></figure>
-      <article class="note">
-        <p class="label">Lato B<br>Ultima corsa</p>
-        <p class="big" data-reveal="lines">Ultima corsa è il pezzo più duro, pensato per la fine della serata, quando in pista restano solo i più ostinati.</p>
-      </article>
-    </section>
-
-    <section class="tracklist" aria-label="Tracklist">
-      <p class="label tracklist__label">Tracklist<br><span>Passa sopra per l'anteprima</span></p>
-      <ol class="tracklist__rows">
-        <li><button class="track" data-track="notturno"><span class="track__side">Lato A</span><span class="track__name" data-text="Notturno">Notturno</span><span class="track__time">03:12</span><svg class="track__ico"><use href="#i-play"/></svg></button></li>
-        <li><button class="track" data-track="vetro"><span class="track__side">Lato A</span><span class="track__name" data-text="Vetro">Vetro</span><span class="track__time">03:24</span><svg class="track__ico"><use href="#i-play"/></svg></button></li>
-        <li><button class="track" data-track="marea"><span class="track__side">Lato B</span><span class="track__name" data-text="Marea">Marea</span><span class="track__time">03:41</span><svg class="track__ico"><use href="#i-play"/></svg></button></li>
-        <li><button class="track" data-track="corsa"><span class="track__side">Lato B</span><span class="track__name" data-text="Ultima corsa">Ultima corsa</span><span class="track__time">02:58</span><svg class="track__ico"><use href="#i-play"/></svg></button></li>
-      </ol>
-    </section>
-
-    <!-- ============ VIDEO LIVE ============ -->
-    <section class="live grid">
-      <figure class="media media--video" data-media data-tone="bianco" data-video="" aria-label="Video dal vivo">
-        <button class="media__sound" data-sound-toggle><svg><use href="#i-sound"/></svg><span>Attiva audio</span></button>
-      </figure>
-      <p class="label live__caption">Dal vivo<br>Primo set con le campane</p>
-    </section>
-
-    <!-- ============ BIO ============ -->
-    <section class="bio grid" id="bio">
-      <p class="label">Chi è</p>
-      <p class="big bio__text" data-scrub="words">Nome Artista è un produttore e dj italiano. Il suo suono mescola techno, trance e la cultura dei club in cui è cresciuto, tenuto insieme da un elemento che chi lo segue riconosce al primo ascolto: le campane.</p>
-    </section>
-
-    <!-- ============ GALLERIA ORIZZONTALE ============ -->
-    <section class="hgal" id="dal-vivo" aria-label="Galleria dal vivo">
-      <div class="hgal__track">
-        <h2 class="hgal__title"><span>Dal</span><span>vivo</span></h2>
-        <figure class="media hgal__item" data-media data-tone="rosso" data-src=""></figure>
-        <figure class="media hgal__item hgal__item--tall" data-media data-tone="lavanda" data-src=""></figure>
-        <figure class="media hgal__item" data-media data-tone="bianco" data-src=""></figure>
-        <figure class="media hgal__item hgal__item--tall" data-media data-tone="rosso" data-src=""></figure>
-        <figure class="media hgal__item" data-media data-tone="lavanda" data-src=""></figure>
-        <p class="hgal__end big">Ci vediamo sotto cassa.</p>
+    <!-- ============ MANIFESTO: la foto si "dezooma" ============ -->
+    <section class="manifesto" id="chi-siamo">
+      <div class="manifesto__pin">
+        <figure class="manifesto__photo tone"><img src="assets/img/dj-pubblico.jpg" alt="Un DJ di NEXO in console con le cuffie, davanti al pubblico"></figure>
+        <h2 class="manifesto__title"><span>Viviamo emozioni.</span><span>Oltre gli eventi.</span></h2>
       </div>
     </section>
 
-    <!-- ============ STORIA ============ -->
-    <section class="story grid">
-      <div class="story__media">
-        <figure class="media media--story" data-media data-tone="rosso" data-src=""></figure>
+    <section class="intro grid">
+      <p class="label">Musica, eventi,<br>digitale, tech</p>
+      <p class="big intro__text" data-scrub="words">Sound, vibrazioni e cura dei dettagli per rendere ogni tua produzione un successo unico e travolgente. Trasformiamo momenti in ricordi grazie a ritmo, innovazione e ingegno. Il tuo sogno, il nostro battito: una realtà da costruire.</p>
+    </section>
+
+    <!-- ============ PRIVATE ============ -->
+    <section class="svc" id="private" aria-label="Eventi privati">
+      <div class="svc__head grid">
+        <p class="label">Private</p>
+        <h2 class="big svc__title" data-reveal="lines">Per i momenti che contano. Raccontaci la tua idea e la trasformiamo in un'esperienza che gli ospiti si ricorderanno.</h2>
       </div>
-      <div class="story__cols">
-        <article class="story__col">
-          <h3 class="label">Gli inizi</h3>
-          <p data-reveal="lines">Tutto comincia in una cameretta con un portatile, due casse prese in prestito e troppe notti passate a smontare i dischi degli altri per capire come funzionano. Le prime tracce girano tra amici, poi nei locali della zona, poi in posti dove nessuno lo conosce ancora.</p>
-        </article>
-        <article class="story__col">
-          <h3 class="label">In giro</h3>
-          <p data-reveal="lines">Oggi suona nei club e nelle serate della sua città e fuori, con un set che cambia ogni volta ma tiene sempre lo stesso filo: tensione, rilascio e quelle campane che arrivano quando la pista è pronta.</p>
-          <a href="#sequencer" class="link-fill" data-scroll-to="#sequencer"><span>Prova il suo suono</span><svg><use href="#i-arrow"/></svg></a>
-        </article>
+      <ul class="svc__rows">
+        <li class="row" data-img="assets/img/dj-ritratto.jpg" data-preset="festa">
+          <span class="row__name">Compleanni</span>
+          <p class="row__text">Vitalità, beat coinvolgenti e controllo della pista: un DJ set dinamico, studiato su misura per te e i tuoi ospiti, per un party che lascerà tutti senza parole.</p>
+        </li>
+        <li class="row" data-img="assets/img/dj-concentrato.jpg" data-preset="aperitivo">
+          <span class="row__name">Matrimoni</span>
+          <p class="row__text">Dall'eleganza del ricevimento all'energia del party finale, creiamo la colonna sonora perfetta per il vostro giorno speciale.</p>
+        </li>
+        <li class="row" data-img="assets/img/dj-set.jpg" data-preset="club">
+          <span class="row__name">Eventi privati</span>
+          <p class="row__text">Feste di laurea, anniversari o party esclusivi: portiamo l'eccellenza musicale e tecnica in ogni location, per un evento unico.</p>
+        </li>
+      </ul>
+      <figure class="svc__float" aria-hidden="true"><img src="assets/img/dj-ritratto.jpg" alt=""></figure>
+      <div class="svc__cta grid">
+        <a href="#contatti" class="btn-elastic" data-elastic data-scroll-to="#contatti"><span>Inizia a pianificare il tuo evento</span></a>
       </div>
     </section>
 
-    <!-- ============ SEQUENCER ============ -->
-    <section class="seq" id="sequencer">
-      <canvas class="seq__scope" aria-hidden="true"></canvas>
-      <div class="seq__head grid">
-        <p class="label">Sequencer</p>
-        <h2 class="big seq__title" data-reveal="lines">Ora tocca a te. Accendi i passi, cambia il tempo e costruisci il tuo giro con i suoni del disco.</h2>
-      </div>
-      <div class="seq__panel">
-        <div class="seq__controls">
-          <button class="btn-elastic seq__play" data-elastic aria-pressed="false"><span>Suona</span></button>
-          <label class="seq__bpm"><span>Tempo <output>128</output> bpm</span><input type="range" min="96" max="160" value="128"></label>
-          <div class="seq__presets" role="group" aria-label="Parti da una traccia">
-            <button data-preset="notturno" class="roll is-on"><span>Notturno</span></button>
-            <button data-preset="vetro" class="roll"><span>Vetro</span></button>
-            <button data-preset="marea" class="roll"><span>Marea</span></button>
-            <button data-preset="corsa" class="roll"><span>Ultima corsa</span></button>
-          </div>
-          <div class="seq__tools">
-            <button data-seq="random" class="roll"><span>Mescola</span></button>
-            <button data-seq="clear" class="roll"><span>Svuota</span></button>
-          </div>
+    <!-- ============ BUSINESS: scorrimento orizzontale ============ -->
+    <section class="biz" id="business" aria-label="Soluzioni per locali e aziende">
+      <div class="biz__track">
+        <div class="biz__intro">
+          <h2 class="biz__title"><span>Business</span></h2>
+          <p class="big">Per club, locali e brand che puntano a distinguersi nel mercato. Tre livelli, dalla serata ricorrente alla regia completa.</p>
         </div>
-        <div class="seq__grid" role="grid" aria-label="Passi del sequencer"></div>
+
+        <article class="tier">
+          <figure class="tier__photo media" data-media data-src="assets/img/dj-concentrato.jpg"></figure>
+          <div class="tier__body">
+            <div class="tier__meter" aria-label="Livello base"><i class="on"></i><i></i><i></i></div>
+            <h3 class="tier__name">Easy</h3>
+            <p class="tier__tag">Per chi desidera serate leggendarie, lontane dal caso.</p>
+            <p class="tier__text">Opzioni agili e funzionali per serate ricorrenti, con DJ professionista e suoni standard. Perfetta per locali che cercano qualità musicale costante e un'atmosfera professionale curata nei dettagli.</p>
+          </div>
+        </article>
+
+        <article class="tier">
+          <figure class="tier__photo media" data-media data-src="assets/img/dj-cuffie.jpg"></figure>
+          <div class="tier__body">
+            <div class="tier__meter" aria-label="Livello avanzato"><i class="on"></i><i class="on"></i><i></i></div>
+            <h3 class="tier__name">Run</h3>
+            <p class="tier__tag">Per chi esige eccellenza, metodo e traguardi tangibili.</p>
+            <p class="tier__text">Livello avanzato con DJ, light show e animazione mirata. Energia e dinamismo progettati per eventi aziendali che puntano al massimo coinvolgimento e a una presenza scenica forte.</p>
+          </div>
+        </article>
+
+        <article class="tier tier--top">
+          <figure class="tier__photo media" data-media data-src="assets/img/facciata.jpg"></figure>
+          <div class="tier__body">
+            <div class="tier__meter" aria-label="Livello completo"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+            <h3 class="tier__name">Nexus</h3>
+            <p class="tier__tag">Per chi richiede una regia a 360 gradi, tra strategia e tecnica, con consulenza grafica ed estetica coordinata.</p>
+            <p class="tier__text">Lusso puro: DJ top, sistemi audio professionali, scenografie luminose, sviluppo del concept, social marketing, regia dell'evento, servizio tecnico, noleggio e visual art di alto livello.</p>
+          </div>
+        </article>
+
+        <div class="biz__end">
+          <h3 class="label">Pacchetti personalizzati</h3>
+          <p class="big">Per esigenze fuori dal comune o grandi eventi creiamo proposte su misura.</p>
+          <a href="#contatti" class="btn-elastic" data-elastic data-scroll-to="#contatti"><span>Invia una richiesta</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DNA ============ -->
+    <section class="dna grid" id="dna">
+      <div class="dna__media">
+        <figure class="media dna__photo" data-media data-src="assets/img/duomo-casse.jpg" aria-label="Le casse NEXO montate all'aperto, con il duomo sullo sfondo"></figure>
+      </div>
+      <div class="dna__text">
+        <h2 class="label">Il nostro DNA</h2>
+        <p class="big" data-reveal="lines">Evitiamo le fotocopie. Ogni progetto nasce da zero, analizzando target, location, scopi e il carattere di chi ci contatta.</p>
+        <p class="big" data-reveal="lines">Dominiamo il mood del party, curando i minimi particolari per centrare il climax ideale a ogni ora.</p>
+        <p class="big" data-reveal="lines">Il nostro approccio integrato valorizza tutto: fonica, illuminazione, logistica, advertising e stile grafico.</p>
+        <p class="dna__small" data-reveal="lines">Per ogni soluzione garantiamo supporto strategico e progettazione tecnica, armonizzando audio, luci, promo e grafica per assicurare il massimo impatto dei vostri show.</p>
       </div>
     </section>
 
     <!-- ============ MARQUEE ============ -->
     <section class="marquee" aria-hidden="true">
       <div class="marquee__row">
-        <span>Notturno</span><svg><use href="#i-spark"/></svg><span>Vetro</span><svg><use href="#i-spark"/></svg><span>Marea</span><svg><use href="#i-spark"/></svg><span>Ultima corsa</span><svg><use href="#i-spark"/></svg>
+        <span>Compleanni</span><svg><use href="#i-spark"/></svg><span>Matrimoni</span><svg><use href="#i-spark"/></svg><span>Eventi privati</span><svg><use href="#i-spark"/></svg><span>Locali</span><svg><use href="#i-spark"/></svg><span>Aziende</span><svg><use href="#i-spark"/></svg><span>Academy</span><svg><use href="#i-spark"/></svg>
       </div>
     </section>
 
-    <!-- ============ USCITA / FOOTER ============ -->
-    <footer class="foot" id="uscita">
-      <div class="foot__release grid">
-        <div class="foot__cover"><div class="cover cover--small"><span class="cover__word">Notturno</span><span class="cover__slit"></span><span class="cover__floor"></span><span class="cover__credit">Nome Artista</span></div></div>
-        <div class="foot__info">
-          <p class="label">&laquo;Notturno&raquo; EP d'esordio</p>
-          <dl>
-            <div><dt>Lato A</dt><dd>Notturno, Vetro</dd></div>
-            <div><dt>Lato B</dt><dd>Marea, Ultima corsa</dd></div>
-            <div><dt>Uscita</dt><dd>Data in arrivo</dd></div>
-          </dl>
-          <a href="#" class="btn-elastic" data-elastic><span>Pre-salva su Spotify</span></a>
+    <!-- ============ CONSOLE (sequencer) ============ -->
+    <section class="seq" id="console">
+      <canvas class="seq__scope" aria-hidden="true"></canvas>
+      <div class="seq__head grid">
+        <p class="label">Console</p>
+        <h2 class="big seq__title" data-reveal="lines">Mettiti alla console. Accendi i passi, cambia il tempo e costruisci il tuo giro, dall'aperitivo al picco della serata.</h2>
+      </div>
+      <div class="seq__panel">
+        <div class="seq__controls">
+          <button class="btn-elastic seq__play" data-elastic aria-pressed="false"><span>Suona</span></button>
+          <label class="seq__bpm"><span>Tempo <output>118</output> bpm</span><input type="range" min="96" max="160" value="118"></label>
+          <div class="seq__presets" role="group" aria-label="Momento della serata">
+            <button data-preset="aperitivo" class="roll is-on"><span>Aperitivo</span></button>
+            <button data-preset="festa" class="roll"><span>Festa</span></button>
+            <button data-preset="club" class="roll"><span>Club</span></button>
+            <button data-preset="climax" class="roll"><span>Climax</span></button>
+          </div>
+          <div class="seq__tools">
+            <button data-seq="random" class="roll"><span>Mescola</span></button>
+            <button data-seq="clear" class="roll"><span>Svuota</span></button>
+          </div>
+        </div>
+        <div class="seq__grid" role="grid" aria-label="Passi della console"></div>
+      </div>
+    </section>
+
+    <!-- ============ ACADEMY ============ -->
+    <section class="acad" id="academy">
+      <div class="acad__hero">
+        <figure class="media acad__photo" data-media data-src="assets/img/console-mani.jpg" aria-label="Mani sul mixer durante un DJ set"></figure>
+        <h2 class="acad__title" aria-label="Learn. Grow. Perform."><span>Learn.</span><span>Grow.</span><span>Perform.</span></h2>
+      </div>
+
+      <div class="acad__intro grid">
+        <p class="label">Academy</p>
+        <p class="big" data-scrub="words">Trasformiamo la passione per la musica in competenze reali. Non insegniamo solo a mettere musica, ma a capire come funziona davvero una serata: energia, pubblico, timing e tecnica.</p>
+      </div>
+
+      <ul class="acad__list">
+        <li><h3>Tecnica DJ</h3><p>Uso della console, mixing, transizioni e gestione del suono.</p></li>
+        <li><h3>Selezione musicale</h3><p>Come scegliere la musica giusta in base al contesto e al pubblico.</p></li>
+        <li><h3>Gestione della serata</h3><p>Leggere la pista, costruire energia e mantenere alto il coinvolgimento.</p></li>
+        <li><h3>Struttura dell'evento</h3><p>Come funziona un evento reale: timing, momenti chiave e organizzazione.</p></li>
+        <li><h3>Approccio professionale</h3><p>Come lavorare con clienti, locali e staff nel mondo reale.</p></li>
+      </ul>
+
+      <div class="acad__cols grid">
+        <article>
+          <h3 class="label">Il nostro metodo</h3>
+          <p data-reveal="lines">Poca teoria inutile, tanta pratica reale. Simuliamo situazioni vere, perché l'obiettivo è portarti pronto a lavorare.</p>
+        </article>
+        <article>
+          <h3 class="label">A chi è rivolta</h3>
+          <p data-reveal="lines">A chi vuole iniziare da zero. A chi ha già iniziato ma vuole fare il salto di livello. A chi vuole trasformare una passione in un lavoro.</p>
+        </article>
+        <article>
+          <h3 class="label">Dopo l'Academy</h3>
+          <p data-reveal="lines">La formazione è solo l'inizio. I profili più motivati e preparati possono entrare nel nostro team e lavorare direttamente negli eventi.</p>
+        </article>
+      </div>
+
+      <p class="acad__quote big" data-reveal="lines">Non formare DJ qualsiasi. Formare persone che sanno stare dietro a una console, e davanti a un pubblico.</p>
+
+      <div class="jobs grid">
+        <div class="jobs__head">
+          <h3 class="label">Lavora con noi</h3>
+          <p class="big" data-reveal="lines">Non cerchiamo solo DJ, ma persone affidabili, con mentalità e voglia di crescere. Non è per tutti. Ma se è per te, lo capisci subito.</p>
+          <a href="mailto:informazioni@nexoeventsemedia.com?subject=Candidatura%20NEXO%20Academy" class="btn-elastic" data-elastic><span>Candidati ora</span></a>
+        </div>
+        <dl class="jobs__cols">
+          <div>
+            <dt>Chi cerchiamo</dt>
+            <dd>DJ, anche emergenti, con voglia di migliorare e mettersi in gioco</dd>
+            <dd>Tecnici audio e luci, per il supporto durante eventi e allestimenti</dd>
+            <dd>Figure organizzative, precise, capaci di gestire eventi e comunicazione</dd>
+          </div>
+          <div>
+            <dt>Cosa offriamo</dt>
+            <dd>Possibilità di crescita reale</dd>
+            <dd>Esperienza sul campo</dd>
+            <dd>Inserimento in eventi e collaborazioni</dd>
+            <dd>Ambiente dinamico e professionale</dd>
+          </div>
+          <div>
+            <dt>Cosa chiediamo</dt>
+            <dd>Serietà e puntualità</dd>
+            <dd>Disponibilità a lavorare nel weekend</dd>
+            <dd>Voglia di imparare</dd>
+            <dd>Attitudine al lavoro in team</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ CONTATTI ============ -->
+    <section class="contact" id="contatti">
+      <div class="contact__head grid">
+        <p class="label">Contatti</p>
+        <h2 class="contact__title"><span>Parliamo</span><span>del tuo evento</span></h2>
+        <p class="big contact__lead" data-reveal="lines">Matrimonio, compleanno, evento privato o una serata nel tuo locale: raccontaci la tua idea e ti proponiamo una soluzione su misura.</p>
+      </div>
+      <div class="contact__body grid">
+        <form class="form" novalidate>
+          <div class="form__row">
+            <label class="field"><span>Nome</span><input name="nome" required autocomplete="given-name"></label>
+            <label class="field"><span>Cognome</span><input name="cognome" required autocomplete="family-name"></label>
+          </div>
+          <div class="form__row">
+            <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+            <label class="field"><span>Telefono</span><input name="telefono" type="tel" autocomplete="tel"></label>
+          </div>
+          <fieldset class="form__type">
+            <legend>Tipo di evento</legend>
+            <label><input type="radio" name="tipo" value="Private" checked><span>Private</span></label>
+            <label><input type="radio" name="tipo" value="Business"><span>Business</span></label>
+            <label><input type="radio" name="tipo" value="Academy"><span>Academy</span></label>
+          </fieldset>
+          <label class="field field--area"><span>Descrivi in breve il tuo evento</span><textarea name="messaggio" rows="4" required></textarea></label>
+          <p class="form__msg" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn-elastic" data-elastic><span>Invia la richiesta</span></button>
+          <p class="form__note">Si apre la tua app di posta con il messaggio già pronto.</p>
+        </form>
+        <div class="contact__info">
+          <div>
+            <h3 class="label">Scrivici</h3>
+            <a href="mailto:informazioni@nexoeventsemedia.com" class="contact__mail link-fill"><span>informazioni@nexoeventsemedia.com</span><svg><use href="#i-arrow"/></svg></a>
+          </div>
+          <div>
+            <h3 class="label">Chiamaci</h3>
+            <ul class="contact__people">
+              <li><span>Riccardo</span><a href="tel:+393773199734">+39 377 319 9734</a></li>
+              <li><span>Martino</span><a href="tel:+393922975390">+39 392 297 5390</a></li>
+              <li><span>Nicolò</span><a href="tel:+393355249734">+39 335 524 9734</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="label">Sede</h3>
+            <p>Via Milly Carla Mignone 11<br>20153 Milano (MI)</p>
+            <p class="contact__dim">Si riceve solo su appuntamento</p>
+          </div>
+          <div>
+            <h3 class="label">Social</h3>
+            <p><a href="https://www.instagram.com/nexo_eventsemedia" class="roll" target="_blank" rel="noopener"><span>Instagram</span></a><br>
+            <a href="https://www.facebook.com/people/Nexo-EventseMedia/pfbid02dMwUw2VuqTWshhJnPgFcZVJyZRDS789BXaYSvgmKgBHd6e1hZ63b6JhLxWpJ4bCZl/" class="roll" target="_blank" rel="noopener"><span>Facebook</span></a></p>
+          </div>
         </div>
       </div>
-      <div class="foot__big" aria-hidden="true"><span>Notturno</span></div>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="foot">
+      <div class="foot__big" aria-hidden="true"><span>Nexo</span></div>
       <div class="foot__bar grid">
-        <p>&copy;2026 Nome Artista</p>
-        <p><a href="#" class="roll"><span>Privacy</span></a><br><a href="#" class="roll"><span>Note legali</span></a></p>
-        <p><a href="#" class="roll"><span>Instagram</span></a><br><a href="#" class="roll"><span>YouTube</span></a></p>
-        <p><a href="#" class="roll"><span>SoundCloud</span></a><br><a href="#" class="roll"><span>Spotify</span></a></p>
+        <p class="foot__brand" data-logo="full"></p>
+        <p>Learn. Grow. Perform.<br>Passione e competenza dietro la console.</p>
+        <p><a href="#" class="roll"><span>Privacy Policy</span></a><br><a href="#" class="roll"><span>Cookie Policy</span></a><br><a href="#" class="roll"><span>Termini e condizioni</span></a></p>
+        <p>&copy;2026 NEXO Events &amp; Media<br>Tutti i diritti riservati</p>
         <p class="foot__credit">Sito di Luca Salvemini</p>
       </div>
     </footer>
@@ -250,6 +365,7 @@
   <script src="vendor/SplitText.min.js"></script>
   <script src="vendor/CustomEase.min.js"></script>
   <script src="vendor/lenis.min.js"></script>
+  <script src="assets/js/logo.js"></script>
   <script src="assets/js/audio.js"></script>
   <script src="assets/js/stage.js"></script>
   <script src="assets/js/main.js"></script>

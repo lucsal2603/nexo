@@ -15,10 +15,10 @@
 
   const p = (s) => s.split('').map((c) => c === 'x');
 
-  // Ogni traccia del disco ha un suo giro di partenza
+  // Un giro per ogni momento della serata
   const PRESETS = {
-    notturno: {
-      title: 'Notturno', bpm: 128, chords: [0, -4, 3, -2],
+    festa: {
+      title: 'Festa', bpm: 126, chords: [0, -4, 3, -2],
       kick:  p('x...x...x...x...'),
       snare: p('....x.......x...'),
       hat:   p('..x...x...x...x.'),
@@ -26,8 +26,8 @@
       bell:  p('x..x..x...x..x..'),
       melody: [12, 0, 0, 7, 0, 0, 15, 0, 0, 0, 14, 0, 0, 10, 0, 0],
     },
-    vetro: {
-      title: 'Vetro', bpm: 140, chords: [0, 0, -5, -2],
+    club: {
+      title: 'Club', bpm: 132, chords: [0, 0, -5, -2],
       kick:  p('x.........x.....'),
       snare: p('....x..x....x...'),
       hat:   p('x.xxx.x.x.xxx.x.'),
@@ -35,8 +35,8 @@
       bell:  p('..x.....x..x..x.'),
       melody: [0, 0, 19, 0, 0, 0, 0, 0, 17, 0, 0, 15, 0, 0, 12, 0],
     },
-    marea: {
-      title: 'Marea', bpm: 122, chords: [0, 0, -4, -4],
+    aperitivo: {
+      title: 'Aperitivo', bpm: 118, chords: [0, 0, -4, -4],
       kick:  p('x...x...x...x...'),
       snare: p('................'),
       hat:   p('..x...x...x..xx.'),
@@ -44,8 +44,8 @@
       bell:  p('x.......x.....x.'),
       melody: [7, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 10, 0],
     },
-    corsa: {
-      title: 'Ultima corsa', bpm: 146, chords: [0, 1, 0, -2],
+    climax: {
+      title: 'Climax', bpm: 144, chords: [0, 1, 0, -2],
       kick:  p('x...x...x...x..x'),
       snare: p('....x.......x.xx'),
       hat:   p('xxxxxxxxxxxxxxxx'),
@@ -70,8 +70,8 @@
       this.step = 0;
       this.bar = 0;
       this.playing = false;
-      this.current = 'notturno';
-      this.load('notturno');
+      this.current = 'aperitivo';
+      this.load('aperitivo');
     }
 
     // -------- setup (solo dopo un gesto dell'utente) --------
@@ -172,7 +172,7 @@
       o1.start(t); o2.start(t); o1.stop(t + len + 0.02); o2.stop(t + len + 0.02);
     }
 
-    // Campana FM: il segno di riconoscimento del suono
+    // Campana FM: il suono che apre i drop
     bell(t, note) {
       const { ctx } = this;
       const f = mtof(note);
@@ -275,7 +275,7 @@
 
     setBpm(v) { this.bpm = v; }
 
-    // Anteprima veloce di una traccia (hover sulla tracklist): una frase di campane
+    // Anteprima veloce (hover sui servizi): una frase di campane
     preview(id) {
       if (!this.ctx || this.playing) return;
       const pr = PRESETS[id]; if (!pr) return;

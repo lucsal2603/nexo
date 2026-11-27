@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Hero 3D: wordmark cromato ad arco, varco di luce, pavimento lucido,
-   polvere nel fascio e scintille. Bloom in post-produzione.
+   Hero 3D: wordmark cromato ad arco sopra la foto principale (le scale che
+   salgono verso la porta di luce), polvere nel fascio e scintille.
+   Se la foto manca, al suo posto c'è un varco di luce costruito in 3D.
+   Bloom in post-produzione.
    - all'ingresso: la camera parte dentro la luce e si allontana ("dezoom")
      mentre le lettere arrivano dal fondo una dopo l'altra;
    - allo scroll: le lettere si aprono e la camera attraversa il varco;
@@ -57,7 +59,7 @@ async function init() {
       fragmentShader: `varying vec3 vP;
         void main(){
           float y = vP.y;
-          vec3 sky = mix(vec3(0.3, 0.31, 0.55), vec3(1.05, 1.05, 1.2), smoothstep(0.02, 0.75, y));
+          vec3 sky = mix(vec3(0.12, 0.25, 0.62), vec3(1.0, 1.06, 1.22), smoothstep(0.02, 0.75, y));
           vec3 ground = mix(vec3(0.015, 0.015, 0.025), vec3(0.09, 0.09, 0.15), smoothstep(-0.05, -0.9, y));
           vec3 c = mix(ground, sky, smoothstep(-0.01, 0.015, y));
           c += vec3(2.6) * exp(-pow((y - 0.03) * 70.0, 2.0));
@@ -70,7 +72,7 @@ async function init() {
     m.position.set(...pos); m.rotation.set(...rot); envScene.add(m);
   };
   strip(0.6, 12, '#ffffff', 2.5, [-4, 2, 9], [0, Math.PI, 0]);
-  strip(0.4, 12, '#c9cbff', 2.0, [5, 2, 8], [0, Math.PI, 0]);
+  strip(0.4, 12, '#5f95ff', 2.2, [5, 2, 8], [0, Math.PI, 0]);
   strip(14, 0.8, '#ffffff', 2.0, [0, 9, 0], [Math.PI / 2, 0, 0]);
   scene.environment = pmrem.fromScene(envScene, 0.02).texture;
 
@@ -80,12 +82,13 @@ async function init() {
   try { font = await new FontLoader().loadAsync('assets/fonts/archivo-black.typeface.json'); } catch (e) { fail(); return; }
 
   const chrome = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#e4e5ff'), metalness: 1, roughness: 0.06,
+    color: new THREE.Color('#d6e3ff'), metalness: 1, roughness: 0.06,
     clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.25,
-    iridescence: 0.35, iridescenceIOR: 1.4,
+    iridescence: 0.2, iridescenceIOR: 1.4,
   });
 
-  const SIZE = 1.25, CONDENSE = 0.8, TRACK = -0.035;
+  const SIZE = 1.25, CONDENSE = 0.8;
+  const TRACK = word.length <= 5 ? 0.09 : -0.035; // le parole corte respirano di più
   const res = font.data.resolution;
   const letters = [];
   const glyphW = [...word].map((ch) => ((font.data.glyphs[ch] || font.data.glyphs['?'] || { ha: 600 }).ha / res) * SIZE * CONDENSE + TRACK);
@@ -98,7 +101,7 @@ async function init() {
   [...word].forEach((ch, idx) => {
     if (ch === ' ') { cursor += glyphW[idx]; return; }
     let geo = new TextGeometry(ch, {
-      font, size: SIZE, depth: 0.34, curveSegments: 10,
+      font, size: SIZE, depth: 0.22, curveSegments: 10,
       bevelEnabled: true, bevelThickness: 0.11, bevelSize: 0.045, bevelSegments: 6,
     });
     const pos = geo.attributes.position;
@@ -201,6 +204,45 @@ async function init() {
   wall.position.z = 0.002;
   portalGroup.add(wall);
 
+  // ---------- Foto principale a tutto schermo ----------
+  // La porta di luce della foto: centro e altezza in coordinate dell'immagine (0-1 dall'alto)
+  const DOOR = { u: 0.5, v: 0.37 };
+  const BG_Z = -10;
+  let bg = null, bgAspect = 16 / 9;
+  const heroBg = document.documentElement.dataset.heroBg;
+  if (heroBg) {
+    const tx = await new THREE.TextureLoader().loadAsync(heroBg).catch(() => null);
+    if (tx) {
+      tx.colorSpace = THREE.SRGBColorSpace;
+      bgAspect = tx.image.width / tx.image.height;
+      bg = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 1),
+        new THREE.ShaderMaterial({
+          uniforms: { map: { value: tx }, uPulse: { value: 0 }, uBoost: { value: 0.45 } },
+          vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+          fragmentShader: `uniform sampler2D map; uniform float uPulse; uniform float uBoost; varying vec2 vUv;
+            void main(){
+              vec3 c = texture2D(map, vUv).rgb;
+              float l = dot(c, vec3(0.299, 0.587, 0.114));
+              // solo le luci forti (la porta) superano la soglia del bloom
+              c *= 1.0 + (uBoost + uPulse * 0.8) * smoothstep(0.55, 0.95, l);
+              c = mix(c, c * vec3(0.92, 0.97, 1.08), 0.6);
+              // bordi sfumati nel colore della pagina (serve quando lo schermo è verticale)
+              float f = smoothstep(0.0, 0.1, vUv.x) * smoothstep(1.0, 0.9, vUv.x) * smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+              c = mix(vec3(0.0052, 0.0056, 0.0075), c, f);
+              gl_FragColor = vec4(c, 1.0);
+            }`,
+          depthWrite: false,
+        }),
+      );
+      bg.position.z = BG_Z;
+      scene.add(bg);
+      portalGroup.visible = false;
+      floor.visible = false;
+    }
+  }
+  const door = new THREE.Vector3(0, portal.position.y + portalGroup.position.y, portalGroup.position.z);
+
   // ---------- Polvere nel fascio ----------
   const DUST = isMobile ? 220 : 420;
   const dGeo = new THREE.BufferGeometry();
@@ -211,6 +253,13 @@ async function init() {
     dPos[i * 3 + 1] = -2.3 + Math.random() * 4.5;
     dPos[i * 3 + 2] = -3 + Math.random() * 6.5;
     dSeed[i] = Math.random();
+  }
+  if (bg) {
+    for (let i = 0; i < DUST; i++) {
+      dPos[i * 3] = (Math.random() - 0.5) * 5;
+      dPos[i * 3 + 1] = -3 + Math.random() * 6;
+      dPos[i * 3 + 2] = BG_Z + 2 + Math.random() * 8;
+    }
   }
   dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
   const dotTex = radial(0, 128, [[0, 'rgba(255,255,255,1)'], [0.35, 'rgba(255,255,255,0.3)'], [1, 'rgba(0,0,0,0)']]);
@@ -242,10 +291,10 @@ async function init() {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, color: new THREE.Color(1.6, 1.6, 1.8), toneMapped: false }));
     const x = u * W / 2;
     const bend = 1 - u * u;
-    s.position.set(x, (v - 0.5) * capH * (1 + 0.42 * bend) + 0.42 * bend + 0.55, 0.3 - 1.1 * u * u);
+    s.position.set(x, (v - 0.5) * capH * (1 + 0.42 * bend) + 0.42 * bend, 0.3 - 1.1 * u * u);
     s.userData = { base: 0.55 + Math.random() * 0.5, ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.2, k };
     s.scale.setScalar(0);
-    scene.add(s); sparks.push(s);
+    wordGroup.add(s); sparks.push(s);
   });
 
   // ---------- Post-produzione ----------
@@ -264,8 +313,20 @@ async function init() {
     camera.aspect = a; camera.updateProjectionMatrix();
     const half = THREE.MathUtils.degToRad(camera.fov / 2);
     const needed = (W * (a < 1 ? 0.56 : 0.62)) / (Math.tan(half) * a);
-    baseZ = Math.max(9, needed);
+    baseZ = Math.max(bg ? 12 : 9, needed);
     scene.fog.near = baseZ - 1; scene.fog.far = baseZ + 18;
+    const halfT = Math.tan(half);
+    if (bg) {
+      // la foto copre sempre lo schermo (con margine per il movimento del mouse)
+      const visH = 2 * halfT * (baseZ - BG_Z);
+      // orizzontale: la foto copre lo schermo; verticale: resta intera in larghezza
+      // per buona parte, centrata, e sfuma nel nero
+      const ph = a >= 1 ? Math.max(visH, (visH * a) / bgAspect) * 1.12 : Math.max((visH * a * 2.1) / bgAspect, visH * 0.5);
+      bg.scale.set(ph * bgAspect, ph, 1);
+      door.set((DOOR.u - 0.5) * ph * bgAspect, (0.5 - DOOR.v) * ph, BG_Z);
+      // il wordmark sta sopra la porta, come una scritta sul muro
+      wordGroup.position.y = halfT * baseZ * 0.3;
+    }
     renderer.setSize(window.innerWidth, window.innerHeight);
     composer.setSize(window.innerWidth, window.innerHeight);
     bloom.setSize(window.innerWidth, window.innerHeight);
@@ -334,14 +395,27 @@ async function init() {
     pointer.sy = lerp(pointer.sy, pointer.y, 0.05);
 
     // camera: dezoom d'ingresso + volo nel varco
-    const introZ = lerp(-2.6, baseZ, S.intro);
-    const flyZ = lerp(introZ, -3.05, easeIn(p));
-    camera.position.set(
-      pointer.sx * 0.35 * (1 - p),
-      lerp(lerp(-0.7, 0.25, S.intro), -0.05, p) - pointer.sy * 0.18 * (1 - p),
-      flyZ,
-    );
-    camera.lookAt(0, lerp(-0.1, -0.08, p), -4);
+    const ep = easeIn(p);
+    if (bg) {
+      // si parte dentro la porta di luce della foto e si torna indietro; allo scroll si rientra
+      const z0 = lerp(door.z + 1.1, baseZ, S.intro);
+      const z = lerp(z0, door.z + 0.55, ep);
+      const k = 1 - Math.max(S.intro * (1 - ep), 0);
+      const eyeY = wordGroup.position.y * 0.55;
+      const cx = lerp(0, door.x, k) + pointer.sx * 0.3 * (1 - p);
+      const cy = lerp(eyeY, door.y, k) - pointer.sy * 0.15 * (1 - p);
+      camera.position.set(cx, cy, z);
+      camera.lookAt(cx, cy, BG_Z);
+    } else {
+      const introZ = lerp(-2.6, baseZ, S.intro);
+      const flyZ = lerp(introZ, -3.05, ep);
+      camera.position.set(
+        pointer.sx * 0.35 * (1 - p),
+        lerp(lerp(-0.7, 0.25, S.intro), -0.05, p) - pointer.sy * 0.18 * (1 - p),
+        flyZ,
+      );
+      camera.lookAt(0, lerp(-0.1, -0.08, p), -4);
+    }
 
     // lettere
     letters.forEach((m) => {
@@ -367,6 +441,7 @@ async function init() {
     if (portalMat.map) portalMat.color.setScalar(1.2 + pulse * 0.4);
     glow.material.opacity = 0.6 + pulse * 0.3 + Math.sin(t * 1.3) * 0.05;
     spill.material.opacity = 0.32 + pulse * 0.25;
+    if (bg) bg.material.uniforms.uPulse.value = pulse;
     bloom.strength = 0.45 + pulse * 0.35 + p * 1.4;
     bloom.radius = 0.5 + p * 0.35;
     renderer.toneMappingExposure = 0.95 + p * 0.9;
