@@ -190,7 +190,7 @@
   // wordmark ed etichette escono mentre l'hero scorre via; l'avanzamento va alla scena 3D
   gsap.timeline({
     scrollTrigger: {
-      trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true,
+      trigger: '#hero', start: 'top top', end: () => '+=' + vh(), scrub: true,
       onUpdate: (self) => { window.__heroProgress = self.progress; window.dispatchEvent(new CustomEvent('hero:progress', { detail: self.progress })); },
     },
   })

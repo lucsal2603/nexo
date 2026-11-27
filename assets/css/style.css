@@ -194,7 +194,12 @@ strong { color: var(--white); font-weight: 700; }
 /* ==========================================================================
    Hero
    ========================================================================== */
-.hero { position: relative; height: 100vh; height: 100svh; z-index: 2; }
+.hero {
+  position: relative; z-index: 2;
+  /* come in Ascension: l'hero finisce dove finisce la foto delle scale, il testo parte subito sotto */
+  height: calc(66.4vh + 82vw * 825 / 1260);
+  height: calc(66.4svh + 82vw * 825 / 1260);
+}
 /* Foto principale, come in Ascension: 84% del contenitore, 1260/825, parte a due terzi del primo schermo */
 .hero__stairs {
   position: absolute; left: 9vw; width: 82vw;
@@ -213,18 +218,18 @@ strong { color: var(--white); font-weight: 700; }
 }
 .hero__side, .hero__listen, .hero__scroll { z-index: 2; }
 .hero__fallback {
-  display: none; position: absolute; inset: 0; place-items: center;
+  display: none; position: absolute; inset: 0 0 auto; height: 100svh; place-items: center;
   font-size: var(--fs-xl); font-weight: 900; font-stretch: 75%; text-transform: uppercase; letter-spacing: -0.04em;
   background: linear-gradient(180deg, #fff 0%, #9dbdff 40%, #1b2f5c 52%, #e6eeff 70%, #5f86d9 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .no-webgl .hero__fallback { display: grid; }
-.hero__side { position: absolute; top: 50%; font-size: var(--fs-xs); color: var(--ink); overflow: hidden; }
+.hero__side { position: absolute; top: 50vh; top: 50svh; font-size: var(--fs-xs); color: var(--ink); overflow: hidden; }
 .hero__side span { display: block; }
 .hero__side--l { left: var(--pad); }
 .hero__side--r { right: var(--pad); }
-.hero__listen { position: absolute; left: var(--pad); bottom: var(--pad); font-size: var(--fs-xs); color: var(--white); }
-.hero__scroll { position: absolute; left: 50%; bottom: var(--pad); transform: translateX(-50%); font-size: var(--fs-xs); color: var(--ink); overflow: hidden; }
+.hero__listen { position: absolute; left: var(--pad); top: calc(100svh - var(--pad) - 1.15em); font-size: var(--fs-xs); color: var(--white); }
+.hero__scroll { position: absolute; left: 50%; top: calc(100svh - var(--pad) - 1.15em); transform: translateX(-50%); font-size: var(--fs-xs); color: var(--ink); overflow: hidden; }
 .hero__scroll span { display: block; }
 
 main > section:not(.hero), main > footer { position: relative; z-index: 5; background: var(--bg); }
@@ -268,9 +273,12 @@ main > section.intro { z-index: 3; background: transparent; }
 .manifesto__title span { display: block; }
 
 /* ---------- Testo introduttivo ---------- */
-.intro { padding-block: 20vh 22vh; }
-.intro .label { grid-column: 1 / 3; padding-top: 0.6em; }
-.intro__text { grid-column: 3 / 12; }
+.intro { padding-block: 0.4rem 22vh; }
+/* etichetta a sinistra sulla prima riga, testo a tutta larghezza con la prima riga rientrata di 5 colonne su 12 */
+.intro .label { grid-column: 1 / 5; grid-row: 1; padding-top: 0.65em; }
+.intro__text { grid-column: 1 / -1; grid-row: 1; text-indent: calc((100% + var(--pad)) * 5 / 12); }
+/* SplitText avvolge ogni parola in un blocco: il rientro vale solo per la prima riga, non per le parole */
+.intro__text .w, .intro__text .line { text-indent: 0; }
 
 /* ==========================================================================
    Private: righe grandi con foto che segue il cursore
@@ -526,11 +534,13 @@ main > section.intro { z-index: 3; background: transparent; }
 @media (max-width: 900px) {
   .nav__links, .nav__cta, .hero__scroll { display: none; }
   .hero__stairs { left: -40vw; width: 180vw; top: 47.5vh; top: 47.5svh; }
+  .hero { height: calc(47.5vh + 180vw * 825 / 1260); height: calc(47.5svh + 180vw * 825 / 1260); }
   .manifesto__photo { inset: 20% 8%; }
   .nav__menu { display: block; grid-column: 11 / 13; }
   .nav__logo { grid-column: 1 / 5; width: 118px; }
   .nav__credits { grid-column: 5 / 11; font-size: var(--fs-xs); }
 
+  .intro__text { text-indent: 0; grid-row: 2; }
   .intro .label, .svc__head .label, .seq__head .label, .acad__intro .label, .contact__head .label { grid-column: 1 / -1; margin-bottom: 1.2rem; }
   .intro__text, .svc__title, .seq__title, .acad__intro .big, .contact__title, .contact__lead { grid-column: 1 / -1; }
 
