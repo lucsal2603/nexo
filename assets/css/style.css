@@ -34,7 +34,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--bg); color-scheme: dark; }
+html { background: var(--bg); color-scheme: dark; overflow-x: clip; }
 body {
   font-family: "Archivo", system-ui, sans-serif;
   font-weight: 700;
@@ -45,7 +45,7 @@ body {
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 body.is-loading { overflow: hidden; }
 a { color: inherit; text-decoration: none; }
@@ -188,6 +188,8 @@ strong { color: var(--white); font-weight: 700; }
    ========================================================================== */
 .hero {
   position: relative; z-index: 2;
+  /* la foto delle scale è più larga dello schermo su mobile: si taglia qui, come in Ascension */
+  overflow-x: clip;
   /* come in Ascension: l'hero finisce dove finisce la foto delle scale, il testo parte subito sotto */
   height: calc(66.4vh + 82vw * 825 / 1260);
   height: calc(66.4svh + 82vw * 825 / 1260);
@@ -292,7 +294,7 @@ main > section.intro { z-index: 3; background: transparent; }
   --quanto: 0.22;
   --esce: calc(var(--scroll) * var(--quanto) + var(--hover) * 0.62);
   flex: none;
-  width: calc(var(--S) * (0.96 + var(--esce)));
+  width: calc(var(--S) * (0.96 + var(--quanto) + var(--hover) * 0.62));
   min-width: var(--S);
   display: flex; flex-direction: column; gap: 1rem;
 }
@@ -308,13 +310,17 @@ main > section.intro { z-index: 3; background: transparent; }
 .disco:hover .disco__busta::after { opacity: 0; }
 /* il disco: nero lucido con i solchi e il bollino blu del logo */
 .disco__vinile {
-  position: absolute; top: calc(var(--S) * 0.04); width: calc(var(--S) * 0.92); aspect-ratio: 1; border-radius: 50%; z-index: 1;
-  left: calc(var(--S) * (0.04 + var(--esce)));
+  position: absolute; top: calc(var(--S) * 0.04); left: calc(var(--S) * 0.04); width: calc(var(--S) * 0.92); aspect-ratio: 1; z-index: 1;
+  transform: translate3d(calc(var(--S) * var(--esce)), 0, 0);
+  will-change: transform;
+}
+.disco__piatto {
+  position: absolute; inset: 0; border-radius: 50%;
   background:
     conic-gradient(from 20deg, rgba(255, 255, 255, 0.2), transparent 10%, transparent 42%, rgba(255, 255, 255, 0.16) 52%, transparent 64%),
     repeating-radial-gradient(circle, #16171b 0 1.5px, #0b0c0e 1.5px 3.5px);
   box-shadow: 0 0 0 1.5px #3a3d46, inset 0 0 0 3px #1c1e23, 0 20px 40px -18px rgba(0, 0, 0, 0.9);
-  will-change: transform, left;
+  will-change: transform;
 }
 .disco__bollino {
   position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%);
@@ -516,11 +522,18 @@ main > section.intro { z-index: 3; background: transparent; }
   .dischi__head .label, .dischi__titolo { grid-column: 1 / -1; }
   .dischi__head .label { margin-bottom: 1.2rem; }
   .dischi__lista { --S: min(60vw, 280px); flex-direction: column; align-items: center; gap: 4rem; }
-  .disco { --quanto: 0.4; }
-  .biz__intro { width: 82vw; }
-  .tier { width: 82vw; height: auto; grid-template-columns: 1fr; }
-  .tier__photo { height: 34vh; }
-  .biz__end { width: 76vw; }
+  .disco { --quanto: 0.4; --hover: 0 !important; }
+  /* Business sul telefono: niente scorrimento orizzontale, pacchetti uno sotto l'altro */
+  .biz { height: auto; overflow: visible; padding-block: 14vh 10vh; }
+  .biz__track { width: auto; height: auto; flex-direction: column; align-items: stretch; gap: 12vh; padding-inline: var(--pad); }
+  .biz__intro, .biz__end { width: auto; }
+  .tier { width: auto; height: auto; grid-template-columns: 1fr; row-gap: 1.4rem; }
+  .tier__photo { height: auto; aspect-ratio: 4 / 5; }
+  .tier__body { justify-content: flex-start; }
+  /* navigazione sul telefono: fondo pieno quando si scorre, così i testi non le passano sotto */
+  .nav::before { inset: 0; background: rgba(8, 9, 11, 0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .nav.menu-aperto::before { opacity: 0; }
+  .nav.menu-aperto .nav__credits { opacity: 0; pointer-events: none; }
 
   .dna__media { grid-column: 1 / -1; position: relative; top: 0; margin-bottom: 4rem; }
   .dna__photo { aspect-ratio: 4 / 5; }

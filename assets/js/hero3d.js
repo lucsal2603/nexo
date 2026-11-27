@@ -33,7 +33,7 @@ async function init() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   } catch (e) { fail(); return; }
 
-  const DPR = Math.min(window.devicePixelRatio || 1, isMobile ? 1.3 : 1.75);
+  const DPR = Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.75);
   renderer.setPixelRatio(DPR);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -200,6 +200,8 @@ async function init() {
 
   // ---------- Inquadratura responsive ----------
   let baseZ = 9;
+  const fly = { x: 5.5, y: 2.2 };
+  let lastW = window.innerWidth;
   const fit = () => {
     const a = window.innerWidth / window.innerHeight;
     camera.aspect = a; camera.updateProjectionMatrix();
@@ -211,10 +213,17 @@ async function init() {
     wordGroup.position.y = halfT * baseZ * (a >= 1 ? 0.1 : 0.16);
     renderer.setSize(window.innerWidth, window.innerHeight);
     composer.setSize(window.innerWidth, window.innerHeight);
-    bloom.setSize(window.innerWidth, window.innerHeight);
+    bloom.setSize(window.innerWidth * (isMobile ? 0.5 : 1), window.innerHeight * (isMobile ? 0.5 : 1));
+    // di quanto devono allontanarsi le lettere per uscire davvero dallo schermo
+    fly.x = Math.max(5.5, halfT * baseZ * a * 2.3);
+    fly.y = Math.max(2.2, halfT * baseZ * 1.5);
   };
   fit();
-  window.addEventListener('resize', fit);
+  // sul telefono la barra degli indirizzi cambia solo l'altezza: si ignora, così non scatta
+  window.addEventListener('resize', () => {
+    if (isMobile && window.innerWidth === lastW) return;
+    lastW = window.innerWidth; fit();
+  });
 
   // ---------- Stato animato (guidato da GSAP) ----------
   const S = {
@@ -285,8 +294,8 @@ async function init() {
       const float = Math.sin(t * 0.8 + i * 0.6) * 0.03;
       const spread = easeIn(Math.min(1, p * 1.4));
       m.position.set(
-        home.x + u * spread * 5.5,
-        lerp(home.y - 2.5, home.y, e) + float + spread * (2.2 + Math.abs(u) * 1.5),
+        home.x + u * spread * fly.x,
+        lerp(home.y - 2.5, home.y, e) + float + spread * fly.y * (1 + Math.abs(u) * 0.7),
         lerp(home.z - 9, home.z, e) + spread * 2.5,
       );
       m.rotation.set(

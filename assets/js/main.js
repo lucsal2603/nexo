@@ -7,6 +7,8 @@
 (() => {
   const { gsap, ScrollTrigger, SplitText, CustomEase } = window;
   gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+  ScrollTrigger.config({ ignoreMobileResize: true });
+  const touch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = window.matchMedia('(max-width: 900px)').matches;
@@ -72,7 +74,7 @@
     let f = 0, last = 0;
     const loop = (now) => {
       if (now - last > 70) { ctx.putImageData(frames[f++ % frames.length], 0, 0); last = now; }
-      if (!reduced) requestAnimationFrame(loop);
+      if (!reduced && !touch) requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
   })();
@@ -130,6 +132,7 @@
   function closeMenu() {
     if (!menuOpen) return;
     menuOpen = false; menuBtn.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-hidden', 'true');
+    $('.nav').classList.remove('menu-aperto');
     menuTl.timeScale(1.6).reverse();
     lenis?.start();
   }
@@ -137,6 +140,7 @@
   menuBtn.addEventListener('click', () => {
     if (menuOpen) return closeMenu();
     menuOpen = true; menuBtn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-hidden', 'false');
+    $('.nav').classList.add('menu-aperto');
     menuTl.timeScale(1).play();
     lenis?.stop();
   });
@@ -209,9 +213,9 @@
   }
   // fermare il rendering 3D quando l'hero non si vede più
   ScrollTrigger.create({
-    trigger: '#hero', start: 'top top', end: 'bottom top',
-    onLeave: () => window.dispatchEvent(new CustomEvent('hero:visible', { detail: false })),
-    onEnterBack: () => window.dispatchEvent(new CustomEvent('hero:visible', { detail: true })),
+    trigger: '#hero', start: 'top top', end: () => '+=' + vh(),
+    onLeave: () => { $('#gl').style.visibility = 'hidden'; window.dispatchEvent(new CustomEvent('hero:visible', { detail: false })); },
+    onEnterBack: () => { $('#gl').style.visibility = ''; window.dispatchEvent(new CustomEvent('hero:visible', { detail: true })); },
   });
   ScrollTrigger.create({
     start: 0, end: 'max',
@@ -282,7 +286,7 @@
 
   /* ---------------- Private: il disco esce dalla busta e gira ---------------- */
   $$('.disco').forEach((d, k) => {
-    const vinile = $('.disco__vinile', d);
+    const vinile = $('.disco__piatto', d);
     // scorrendo il disco esce appena dalla busta, ruotando
     gsap.fromTo(d, { '--scroll': 0 }, {
       '--scroll': 1, ease: 'none',
@@ -303,21 +307,31 @@
   });
 
   /* ---------------- Business: scorrimento orizzontale ---------------- */
-  const track = $('.biz__track');
-  const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
-  const hTween = gsap.to(track, {
-    x: () => -dist(), ease: 'none',
-    scrollTrigger: { trigger: '.biz', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true },
-  });
   gsap.from('.biz__title span', { yPercent: 100, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.biz', start: 'top 70%' } });
-  $$('.tier').forEach((tier) => {
-    const photo = $('.tier__photo', tier); const inner = $('.media__inner', photo);
-    const st = { containerAnimation: hTween, trigger: tier, scrub: true };
-    gsap.fromTo(photo, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { ...st, start: 'left 100%', end: 'left 45%' } });
-    gsap.fromTo(inner, { xPercent: -12, scale: 1.25 }, { xPercent: 12, scale: 1, ease: 'none', scrollTrigger: { ...st, start: 'left right', end: 'right left' } });
-    gsap.from($$('.tier__body > *', tier), { x: 80, opacity: 0, stagger: 0.08, ease: 'none', scrollTrigger: { ...st, start: 'left 85%', end: 'left 35%' } });
-    gsap.from($$('.tier__meter i.on', tier), { scaleX: 0, transformOrigin: 'left', stagger: 0.1, ease: 'none', scrollTrigger: { ...st, start: 'left 70%', end: 'left 40%' } });
-  });
+  gsap.matchMedia()
+    .add('(min-width: 901px)', () => {
+      const track = $('.biz__track');
+      const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+      const hTween = gsap.to(track, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: { trigger: '.biz', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true },
+      });
+      $$('.tier').forEach((tier) => {
+        const photo = $('.tier__photo', tier); const inner = $('.media__inner', photo);
+        const st = { containerAnimation: hTween, trigger: tier, scrub: true };
+        gsap.fromTo(photo, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { ...st, start: 'left 100%', end: 'left 45%' } });
+        gsap.fromTo(inner, { xPercent: -12, scale: 1.25 }, { xPercent: 12, scale: 1, ease: 'none', scrollTrigger: { ...st, start: 'left right', end: 'right left' } });
+        gsap.from($$('.tier__body > *', tier), { x: 80, opacity: 0, stagger: 0.08, ease: 'none', scrollTrigger: { ...st, start: 'left 85%', end: 'left 35%' } });
+        gsap.from($$('.tier__meter i.on', tier), { scaleX: 0, transformOrigin: 'left', stagger: 0.1, ease: 'none', scrollTrigger: { ...st, start: 'left 70%', end: 'left 40%' } });
+      });
+    })
+    .add('(max-width: 900px)', () => {
+      // telefono: ogni pacchetto si scopre dal basso mentre arriva
+      $$('.tier').forEach((tier) => {
+        gsap.fromTo($('.tier__photo', tier), { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: tier, start: 'top 85%' } });
+        gsap.from($$('.tier__body > *', tier), { y: 30, opacity: 0, stagger: 0.07, duration: 1, scrollTrigger: { trigger: tier, start: 'top 70%' } });
+      });
+    });
 
   /* ---------------- Marquee guidato dalla velocità di scroll ---------------- */
   (() => {
