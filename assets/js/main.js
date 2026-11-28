@@ -149,6 +149,7 @@
   /* ---------------- Caricamento: la console diventa il logo, poi il pannello sale ---------------- */
   const car = $('.caricamento');
   function apri() {
+    document.documentElement.classList.remove('sotto-caricamento');
     window.__siteEntered = true;
     window.dispatchEvent(new Event('site:enter'));
   }
