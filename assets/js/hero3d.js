@@ -210,7 +210,8 @@ async function init() {
     const frac = a >= 1 ? 0.52 : 0.86;
     baseZ = (W * 1.06) / (frac * 2 * halfT * a);
     // poco sopra il centro dello schermo, con la parte bassa sopra l'inizio della foto
-    wordGroup.position.y = halfT * baseZ * (a >= 1 ? 0.1 : 0.16);
+    // desktop: poco sopra il centro come in Ascension; telefono: esattamente al centro dello schermo
+    wordGroup.position.y = a >= 1 ? halfT * baseZ * 0.1 : -0.21;
     renderer.setSize(window.innerWidth, window.innerHeight);
     composer.setSize(window.innerWidth, window.innerHeight);
     bloom.setSize(window.innerWidth * (isMobile ? 0.5 : 1), window.innerHeight * (isMobile ? 0.5 : 1));

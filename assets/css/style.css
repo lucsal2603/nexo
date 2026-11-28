@@ -508,8 +508,10 @@ main > section.intro { z-index: 3; background: transparent; }
    ========================================================================== */
 @media (max-width: 900px) {
   .nav__links, .nav__cta, .hero__scroll { display: none; }
-  .hero__stairs { left: -40vw; width: 180vw; top: 47.5vh; top: 47.5svh; }
-  .hero { height: calc(47.5vh + 180vw * 825 / 1260); height: calc(47.5svh + 180vw * 825 / 1260); }
+  /* telefono: il primo schermo è solo NEXO al centro; la foto delle scale arriva scorrendo */
+  .hero__stairs { left: -40vw; width: 180vw; top: 74vh; top: 74svh; }
+  .hero { height: calc(74vh + 180vw * 825 / 1260); height: calc(74svh + 180vw * 825 / 1260); }
+  .hero__side { top: calc(50svh + 21vw); }
   .manifesto__photo { inset: 20% 8%; }
   .nav__menu { display: block; grid-column: 11 / 13; }
   .nav__logo { grid-column: 1 / 5; width: 118px; }
