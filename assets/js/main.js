@@ -93,10 +93,7 @@
     else document.querySelector(target)?.scrollIntoView();
   };
   $$('[data-scroll-to]').forEach((a) => a.addEventListener('click', (e) => {
-    e.preventDefault();
-    const daMenu = menuOpen;
-    closeMenu();
-    if (daMenu) setTimeout(() => scrollTo(a.dataset.scrollTo), 380); else scrollTo(a.dataset.scrollTo);
+    e.preventDefault(); closeMenu(); scrollTo(a.dataset.scrollTo);
   }));
 
   /* ---------------- Link "roll": divide le lettere ---------------- */
@@ -124,48 +121,30 @@
     b.addEventListener('pointerup', () => gsap.to(b, { scale: 1, duration: 0.9, ease: 'elastic.out(1.2, 0.35)' }));
   });
 
-  /* ---------------- Menu a tendina (telefono) ---------------- */
+  /* ---------------- Menu ---------------- */
   const menu = $('.menu'); const menuBtn = $('.nav__menu');
   let menuOpen = false;
   const menuTl = gsap.timeline({ paused: true })
     .set(menu, { visibility: 'visible' })
-    .to(menu, { clipPath: 'inset(0 0 0% 0)', duration: 0.8, ease: 'expo.inOut' })
-    .from('.menu__voce span', { yPercent: 110, stagger: 0.05, duration: 0.8 }, '-=0.35')
-    .from('.menu__freccia', { opacity: 0, x: -12, stagger: 0.05, duration: 0.6 }, '<0.1')
-    .from('.menu__foot > *', { opacity: 0, y: 16, stagger: 0.06, duration: 0.7 }, '-=0.6');
-  // evidenzia la sezione in cui ti trovi
-  const segnaQui = () => {
-    let qui = null;
-    $$('.menu__list a').forEach((a) => {
-      const t = document.querySelector(a.getAttribute('href'));
-      if (t && t.getBoundingClientRect().top < window.innerHeight * 0.4) qui = a;
-    });
-    $$('.menu__list a').forEach((a) => a.classList.toggle('is-qui', a === qui));
-  };
+    .to(menu, { clipPath: 'inset(0 0 0% 0)', duration: 0.9, ease: 'expo.inOut' })
+    .from('.menu__list a span', { yPercent: 110, stagger: 0.05, duration: 0.9 }, '-=0.35')
+    .from('.menu__foot a', { opacity: 0, y: 10, stagger: 0.04, duration: 0.6 }, '-=0.6');
   function closeMenu() {
     if (!menuOpen) return;
-    menuOpen = false;
-    menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', 'Apri il menu');
-    menu.setAttribute('aria-hidden', 'true');
-    document.documentElement.classList.remove('menu-bloccato');
+    menuOpen = false; menuBtn.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-hidden', 'true');
     $('.nav').classList.remove('menu-aperto');
-    menuTl.timeScale(1.7).reverse();
+    menuTl.timeScale(1.6).reverse();
     lenis?.start();
   }
+  // su desktop il bottone Menu non c'è: il menu si apre solo da mobile
   menuBtn.addEventListener('click', () => {
     if (menuOpen) return closeMenu();
-    menuOpen = true;
-    segnaQui();
-    menuBtn.setAttribute('aria-expanded', 'true'); menuBtn.setAttribute('aria-label', 'Chiudi il menu');
-    menu.setAttribute('aria-hidden', 'false');
-    document.documentElement.classList.add('menu-bloccato');
+    menuOpen = true; menuBtn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-hidden', 'false');
     $('.nav').classList.add('menu-aperto');
-    menuTl.timeScale(1).play(0);
+    menuTl.timeScale(1).play();
     lenis?.stop();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
-  // se lo schermo diventa largo (telefono ruotato, finestra allargata) il menu si chiude
-  window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches) closeMenu(); });
 
   /* ---------------- Caricamento: la console diventa il logo, poi il pannello sale ---------------- */
   const car = $('.caricamento');
