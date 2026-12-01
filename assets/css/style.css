@@ -383,11 +383,10 @@ main > section.intro { z-index: 3; background: transparent; }
   font-size: var(--fs-xl); font-weight: 900; font-stretch: 72%;
   line-height: 0.9; letter-spacing: -0.04em;
   color: transparent; -webkit-text-stroke: 1.5px var(--ink);
-  padding-inline: 2.4vw; white-space: nowrap;
+  padding-inline: 3.2vw; white-space: nowrap;
   transition: color 0.4s, -webkit-text-stroke-color 0.4s;
 }
 .marquee__row span:hover { color: var(--white); -webkit-text-stroke-color: var(--white); }
-.marquee__row svg { width: clamp(2rem, 5vw, 5rem); height: auto; aspect-ratio: 1; color: var(--blue); flex: none; }
 
 /* ==========================================================================
    Academy
