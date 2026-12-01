@@ -1,13 +1,5 @@
-/* ==========================================================================
-   Hero 3D: wordmark cromato ad arco con scintille e polvere, bloom in
-   post-produzione. Il canvas sta sopra la foto delle scale (che è
-   un'immagine della pagina) con mix-blend-mode: screen, come in Ascension:
-   il fondo nero sparisce e restano il cromo e i bagliori.
-   - all'ingresso: la camera parte vicina e si allontana ("dezoom")
-     mentre le lettere arrivano dal fondo una dopo l'altra;
-   - allo scroll: le lettere si aprono e salgono via;
-   - segue il puntatore.
-   ========================================================================== */
+// Wordmark 3D dell'hero. Il canvas sta sopra la foto con mix-blend-mode: screen,
+// quindi lo sfondo nero della scena sparisce.
 import * as THREE from 'three';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
@@ -40,15 +32,13 @@ async function init() {
   renderer.toneMappingExposure = 0.95;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0, 0, 0); // nero puro: con la fusione screen diventa trasparente
+  scene.background = new THREE.Color(0, 0, 0);
 
   const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.05, 80);
 
-  // ---------- Ambiente per i riflessi del cromo: stanza buia con strisce di luce ----------
+  // env map per il cromo
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  // Cupola con gradiente: cielo lavanda luminoso, orizzonte netto, terra scura.
-  // È il riflesso classico del cromo: metà alta chiara, metà bassa scura.
   envScene.add(new THREE.Mesh(
     new THREE.SphereGeometry(20, 64, 32),
     new THREE.ShaderMaterial({
@@ -74,7 +64,6 @@ async function init() {
   strip(14, 0.8, '#ffffff', 2.0, [0, 9, 0], [Math.PI / 2, 0, 0]);
   scene.environment = pmrem.fromScene(envScene, 0.02).texture;
 
-  // ---------- Wordmark ----------
   const word = (document.documentElement.dataset.wordmark || 'NOTTURNO').toUpperCase();
   let font;
   try { font = await new FontLoader().loadAsync('assets/fonts/archivo-black.typeface.json'); } catch (e) { fail(); return; }
@@ -86,7 +75,7 @@ async function init() {
   });
 
   const SIZE = 1.25, CONDENSE = 0.8;
-  const TRACK = word.length <= 5 ? 0.09 : -0.035; // le parole corte respirano di più
+  const TRACK = word.length <= 5 ? 0.09 : -0.035;
   const res = font.data.resolution;
   const letters = [];
   const glyphW = [...word].map((ch) => ((font.data.glyphs[ch] || font.data.glyphs['?'] || { ha: 600 }).ha / res) * SIZE * CONDENSE + TRACK);
@@ -104,7 +93,7 @@ async function init() {
     });
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      // coordinate globali, poi deformazione ad arco
+      // piega le lettere ad arco
       const gx = pos.getX(i) * CONDENSE + cursor;
       const u = THREE.MathUtils.clamp(gx / (W / 2), -1.1, 1.1);
       const bend = 1 - u * u;
@@ -116,7 +105,6 @@ async function init() {
         pos.getZ(i) - 0.17 - 1.1 * u * u,
       );
     }
-    // normali morbide dopo la deformazione: effetto cromo "gonfio"
     geo.deleteAttribute('normal');
     geo.deleteAttribute('uv');
     geo = mergeVertices(geo, 1e-4);
@@ -142,7 +130,7 @@ async function init() {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   };
 
-  // ---------- Polvere attorno al wordmark ----------
+  // polvere
   const DUST = isMobile ? 120 : 220;
   const dGeo = new THREE.BufferGeometry();
   const dPos = new Float32Array(DUST * 3);
@@ -158,7 +146,7 @@ async function init() {
   const dust = new THREE.Points(dGeo, new THREE.PointsMaterial({ map: dotTex, size: 0.028, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, color: '#dfe0ff' }));
   scene.add(dust);
 
-  // ---------- Scintille a quattro punte sugli spigoli del cromo ----------
+  // scintille
   const sc = document.createElement('canvas'); sc.width = sc.height = 256;
   const sg = sc.getContext('2d');
   sg.translate(128, 128);
@@ -184,12 +172,11 @@ async function init() {
     const x = u * W / 2;
     const bend = 1 - u * u;
     s.position.set(x, (v - 0.5) * capH * (1 + 0.42 * bend) + 0.42 * bend, 0.3 - 1.1 * u * u);
-    s.userData = { base: 0.55 + Math.random() * 0.5, ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.2, k };
+    s.userData = { base: 0.55 + Math.random() * 0.5, ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.2 };
     s.scale.setScalar(0);
     wordGroup.add(s); sparks.push(s);
   });
 
-  // ---------- Post-produzione ----------
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(DPR);
   composer.setSize(window.innerWidth, window.innerHeight);
@@ -198,7 +185,6 @@ async function init() {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
-  // ---------- Inquadratura responsive ----------
   let baseZ = 9;
   const fly = { x: 5.5, y: 2.2 };
   let lastW = window.innerWidth;
@@ -206,33 +192,23 @@ async function init() {
     const a = window.innerWidth / window.innerHeight;
     camera.aspect = a; camera.updateProjectionMatrix();
     const halfT = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    // come in Ascension: il wordmark occupa circa metà larghezza su desktop, quasi tutta su mobile
     const frac = a >= 1 ? 0.52 : 0.86;
     baseZ = (W * 1.06) / (frac * 2 * halfT * a);
-    // poco sopra il centro dello schermo, con la parte bassa sopra l'inizio della foto
-    // desktop: poco sopra il centro come in Ascension; telefono: esattamente al centro dello schermo
     wordGroup.position.y = a >= 1 ? halfT * baseZ * 0.1 : -0.21;
     renderer.setSize(window.innerWidth, window.innerHeight);
     composer.setSize(window.innerWidth, window.innerHeight);
     bloom.setSize(window.innerWidth * (isMobile ? 0.5 : 1), window.innerHeight * (isMobile ? 0.5 : 1));
-    // di quanto devono allontanarsi le lettere per uscire davvero dallo schermo
     fly.x = Math.max(5.5, halfT * baseZ * a * 2.3);
     fly.y = Math.max(2.2, halfT * baseZ * 1.5);
   };
   fit();
-  // sul telefono la barra degli indirizzi cambia solo l'altezza: si ignora, così non scatta
+  // su mobile la barra di Safari cambia solo l'altezza: ignoro
   window.addEventListener('resize', () => {
     if (isMobile && window.innerWidth === lastW) return;
     lastW = window.innerWidth; fit();
   });
 
-  // ---------- Stato animato (guidato da GSAP) ----------
-  const S = {
-    intro: 0,   // 0 = camera dentro la luce, 1 = inquadratura finale
-    scroll: 0,  // avanzamento dello scroll nell'hero
-    pulse: 0,   // riserva per un'eventuale luce a impulsi
-    sparkle: 0,
-  };
+  const S = { intro: 0, scroll: 0 };
   letters.forEach((m) => {
     m.userData.enter = 0;
     m.position.set(m.userData.home.x, m.userData.home.y - 2.5, m.userData.home.z - 9);
@@ -261,11 +237,9 @@ async function init() {
   };
   if (window.__siteEntered) enter(); else window.addEventListener('site:enter', enter, { once: true });
 
-  // Scroll: la camera entra nel varco (avanzamento dal trigger dell'hero in main.js)
   S.scroll = window.__heroProgress || 0;
   window.addEventListener('hero:progress', (e) => { S.scroll = e.detail; });
 
-  // Disegna solo quando serve
   let active = true;
   window.addEventListener('hero:visible', (e) => { active = e.detail; if (active) tick(); });
 
@@ -281,14 +255,11 @@ async function init() {
     pointer.sx = lerp(pointer.sx, pointer.x, 0.05);
     pointer.sy = lerp(pointer.sy, pointer.y, 0.05);
 
-    // camera: dezoom d'ingresso + volo nel varco
     const ep = easeIn(p);
-    // dezoom d'ingresso, poi allo scroll la camera avanza appena mentre le lettere volano via
     const z = lerp(lerp(baseZ * 0.3, baseZ, S.intro), baseZ * 0.8, ep);
     camera.position.set(pointer.sx * 0.35 * (1 - p), -pointer.sy * 0.18 * (1 - p), z);
     camera.lookAt(0, 0, -2);
 
-    // lettere
     letters.forEach((m) => {
       const { home, u, i } = m.userData;
       const e = m.userData.enter;
@@ -306,11 +277,9 @@ async function init() {
       );
     });
 
-    const pulse = S.pulse;
-    bloom.strength = 0.5 + pulse * 0.4 + p * 0.6;
+    bloom.strength = 0.5 + p * 0.6;
     bloom.radius = 0.5 + p * 0.25;
 
-    // polvere che sale
     const arr = dGeo.attributes.position.array;
     for (let i = 0; i < DUST; i++) {
       arr[i * 3 + 1] += 0.0025 + dSeed[i] * 0.003;
@@ -319,17 +288,14 @@ async function init() {
     }
     dGeo.attributes.position.needsUpdate = true;
 
-    // scintille
     sparks.forEach((s) => {
       const d = s.userData;
       const tw = Math.pow(Math.max(0, Math.sin(t * d.sp + d.ph)), 6);
-      const k = (tw * d.base + S.sparkle * (0.7 + (d.k % 2) * 0.3)) * S.intro * (1 - p);
+      const k = tw * d.base * S.intro * (1 - p);
       s.scale.setScalar(k * 0.55);
       s.material.rotation = t * 0.2 + d.ph;
     });
 
-    S.pulse *= 0.9;
-    S.sparkle *= 0.93;
     composer.render();
   }
 

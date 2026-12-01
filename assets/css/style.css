@@ -1,9 +1,3 @@
-/* ==========================================================================
-   NEXO Events & Media
-   Stile del riferimento (nero con grana, grigio, cromo) nei colori del brand:
-   blu del logo #0265fc su nero-blu.
-   ========================================================================== */
-
 @font-face {
   font-family: "Archivo";
   src: url("../fonts/archivo-var.woff2") format("woff2-variations");
@@ -48,7 +42,6 @@ body {
   overflow-x: clip;
 }
 body.is-loading { overflow: hidden; touch-action: none; }
-/* durante il caricamento: niente rimbalzo della pagina e niente sito visibile ai bordi */
 html:has(body.is-loading) { overflow: hidden; overscroll-behavior: none; }
 .sotto-caricamento main, .sotto-caricamento .nav, .sotto-caricamento #gl, .sotto-caricamento .grain { visibility: hidden; }
 a { color: inherit; text-decoration: none; }
@@ -69,14 +62,14 @@ strong { color: var(--white); font-weight: 700; }
 .big { font-size: var(--fs-l); line-height: 1.02; letter-spacing: -0.012em; color: var(--ink); text-wrap: pretty; }
 .line-mask { overflow: clip; padding-bottom: 0.06em; margin-bottom: -0.06em; }
 
-/* ---------- Cursore: la freccia di navigazione, nei colori del sito ---------- */
+/* cursore */
 .cursore { display: none; }
 .cursore-on, .cursore-on * { cursor: none !important; }
 .cursore-on input, .cursore-on textarea { cursor: text !important; }
 .cursore-on .cursore {
   display: block; position: fixed; left: 0; top: 0; z-index: 100;
   width: 26px; height: 26px;
-  /* la punta della freccia (13, 2.2) cade esattamente sul puntatore */
+  /* punta della freccia sul puntatore */
   margin: -2.2px 0 0 -13px;
   pointer-events: none;
   opacity: 0; transition: opacity 0.3s;
@@ -90,20 +83,19 @@ strong { color: var(--white); font-weight: 700; }
 }
 .cursore.is-link path { fill: var(--white); stroke: var(--blue); }
 
-/* ---------- Grana e canvas 3D ---------- */
+/* grana + canvas */
 .grain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; opacity: 0.055; }
-/* il wordmark 3D sta sopra la foto: su fondo nero con fusione screen il nero sparisce e restano cromo e bagliori */
 #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4; pointer-events: none; mix-blend-mode: screen; }
 .no-webgl #gl { display: none; }
 
-/* ---------- Link "roll": il testo scorre e lascia il posto a una copia bianca ---------- */
+/* link roll */
 .roll { display: inline-block; overflow: hidden; vertical-align: top; line-height: 1.15; height: 1.15em; align-self: flex-start; }
 .roll > span { display: inline-block; position: relative; }
 .roll .ch { display: inline-block; position: relative; transition: transform 0.55s var(--ease-out); transition-delay: calc(var(--i) * 14ms); }
 .roll .ch::after { content: attr(data-c); position: absolute; left: 0; top: 100%; color: var(--white); }
-.roll:hover .ch, .roll:focus-visible .ch, .roll.is-on .ch { transform: translateY(-100%); }
+.roll:hover .ch, .roll:focus-visible .ch { transform: translateY(-100%); }
 
-/* ---------- Bottone elastico: il font variabile si allarga con un rimbalzo ---------- */
+/* bottone */
 .btn-elastic {
   --wdth: 94; --wght: 700;
   position: relative;
@@ -123,18 +115,15 @@ strong { color: var(--white); font-weight: 700; }
 }
 .btn-elastic:hover, .btn-elastic:focus-visible { color: var(--white); border-color: var(--blue); }
 .btn-elastic:hover::before, .btn-elastic:focus-visible::before { transform: translateY(0); }
-.btn-elastic--ghost { background: transparent; color: var(--white); border-color: var(--dim); }
 .btn-elastic > span { display: inline-block; pointer-events: none; }
 
-/* ---------- Logo SVG ---------- */
+/* logo */
 .nexo-logo { width: 100%; height: auto; overflow: visible; }
 .nexo-logo text { font-family: "Archivo", system-ui, sans-serif; }
 .nl-name { font-weight: 220; font-stretch: 112%; font-variation-settings: "wght" 220, "wdth" 112; letter-spacing: 0.02em; }
 .nl-sub { font-weight: 600; font-variation-settings: "wght" 600, "wdth" 100; letter-spacing: 0.14em; }
 
-/* ==========================================================================
-   Caricamento: la console diventa il logo, poi il pannello sale con il bordo curvo
-   ========================================================================== */
+/* loader */
 .caricamento { position: fixed; inset: -30vh 0; z-index: 80; display: grid; place-items: center; pointer-events: none; touch-action: none; }
 .caricamento__fondo { position: absolute; inset: 0; background: var(--bg-deep); }
 .caricamento__curva { position: absolute; left: 0; top: 100%; width: 100%; height: 300px; overflow: visible; }
@@ -142,9 +131,7 @@ strong { color: var(--white); font-weight: 700; }
 .caricamento__scena { position: relative; z-index: 2; width: min(88vw, 760px); }
 .nexo-scena { overflow: visible; }
 
-/* ==========================================================================
-   Navigazione
-   ========================================================================== */
+/* nav */
 .nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 60;
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad);
@@ -160,7 +147,6 @@ strong { color: var(--white); font-weight: 700; }
 .nav.is-scrolled .nav__credits { opacity: 0; transform: translateY(-1rem); pointer-events: none; }
 .nav__cta { grid-column: 12; justify-self: end; color: var(--white); }
 .nav__menu { display: none; grid-column: 12; justify-self: end; color: var(--white); font-size: var(--fs-xs); }
-/* Sopra le foto chiare la navigazione resta leggibile */
 .nav::before {
   content: ""; position: absolute; inset: 0 0 -2rem; z-index: -1; pointer-events: none;
   background: linear-gradient(180deg, rgba(8, 9, 11, 0.75), transparent);
@@ -186,18 +172,14 @@ strong { color: var(--white); font-weight: 700; }
 .menu__list a:hover { color: var(--white); transform: translateX(2vw); }
 .menu__foot { display: flex; gap: 1rem 6vw; flex-wrap: wrap; font-size: var(--fs-xs); }
 
-/* ==========================================================================
-   Hero
-   ========================================================================== */
+/* hero */
 .hero {
   position: relative; z-index: 2;
-  /* la foto delle scale è più larga dello schermo su mobile: si taglia qui, come in Ascension */
   overflow-x: clip;
-  /* come in Ascension: l'hero finisce dove finisce la foto delle scale, il testo parte subito sotto */
+  /* finisce dove finisce la foto */
   height: calc(66.4vh + 82vw * 825 / 1260);
   height: calc(66.4svh + 82vw * 825 / 1260);
 }
-/* Foto principale, come in Ascension: 84% del contenitore, 1260/825, parte a due terzi del primo schermo */
 .hero__stairs {
   position: absolute; left: 9vw; width: 82vw;
   top: 66.4vh; top: 66.4svh;
@@ -206,7 +188,6 @@ strong { color: var(--white); font-weight: 700; }
   will-change: transform, opacity;
 }
 .hero__stairs picture, .hero__stairs img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* bordi sfumati: la foto si fonde col fondo della pagina senza mostrare il rettangolo */
 .hero__stairs picture {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 84%, transparent);
   -webkit-mask-composite: source-in;
@@ -230,12 +211,9 @@ strong { color: var(--white); font-weight: 700; }
 .hero__scroll span { display: block; }
 
 main > section:not(.hero), main > footer { position: relative; z-index: 5; background: var(--bg); }
-/* il testo dopo l'hero passa sopra la foto che sfuma */
 main > section.intro { z-index: 3; background: transparent; }
 
-/* ==========================================================================
-   Foto: viraggio blu del brand, tornano a colori al passaggio
-   ========================================================================== */
+/* foto */
 .media { position: relative; overflow: hidden; background: #07080a; clip-path: inset(0 0 0 0); }
 .media > .media__inner { position: absolute; inset: -12% 0; will-change: transform; }
 .media canvas, .media img, .media video { width: 100%; height: 100%; object-fit: cover; }
@@ -252,12 +230,9 @@ main > section.intro { z-index: 3; background: transparent; }
 .media:hover img, .tone:hover img { filter: none; }
 .media:hover::after, .tone:hover::after { opacity: 0; }
 
-/* ==========================================================================
-   Manifesto: foto a tutto schermo che si "dezooma"
-   ========================================================================== */
+/* manifesto */
 .manifesto { height: 100vh; height: 100svh; }
 .manifesto__pin { position: relative; height: 100%; display: grid; place-items: center; overflow: hidden; }
-/* foto piccola al centro, ferma: è il formato finale, senza il passaggio dal grande al piccolo */
 .manifesto__photo { position: absolute; inset: 14% 22%; overflow: hidden; border-radius: 4px; }
 .manifesto__photo img { position: absolute; inset: -10% 0; width: 100%; height: 120%; object-fit: cover; will-change: transform; filter: grayscale(0.35) contrast(1.1) brightness(0.62); }
 .manifesto__title {
@@ -269,24 +244,19 @@ main > section.intro { z-index: 3; background: transparent; }
 }
 .manifesto__title span { display: block; }
 
-/* ---------- Testo introduttivo ---------- */
+/* intro */
 .intro { padding-block: 0.4rem 22vh; }
-/* etichetta a sinistra sulla prima riga, testo a tutta larghezza con la prima riga rientrata di 5 colonne su 12 */
 .intro .label { grid-column: 1 / 5; grid-row: 1; padding-top: 0.65em; }
 .intro__text { grid-column: 1 / -1; grid-row: 1; text-indent: calc((100% + var(--pad)) * 5 / 12); }
-/* SplitText avvolge ogni parola in un blocco: il rientro vale solo per la prima riga, non per le parole */
+/* SplitText: il rientro non deve finire sulle singole parole */
 .intro__text .w, .intro__text .line { text-indent: 0; }
 
-/* ==========================================================================
-   Private: tre dischi. La foto è la copertina, il vinile esce dalla busta.
-   ========================================================================== */
+/* private / dischi */
 .dischi { padding-block: 18vh 20vh; }
 .dischi__head { margin-bottom: 10vh; }
 .dischi__head .label { grid-column: 1 / 3; padding-top: 0.6em; }
 .dischi__titolo { grid-column: 3 / 12; color: var(--white); }
-/* Fila centrata. Ogni disco occupa la copertina più la parte di vinile che sporge:
-   --scroll (0-1) lo fa uscire un poco scorrendo, --hover (0-1) lo fa uscire molto.
-   Il riquadro si allarga con il disco, quindi gli altri si spostano e la fila resta centrata. */
+/* --esce: quanto sporge il vinile (scroll + hover); la card si allarga con lui */
 .dischi__lista {
   --S: min(21vw, 320px);
   display: flex; justify-content: center; align-items: flex-start;
@@ -311,7 +281,6 @@ main > section.intro { z-index: 3; background: transparent; }
 .disco__busta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(2, 101, 252, 0.55), rgba(5, 10, 30, 0.35)); mix-blend-mode: color; transition: opacity 0.9s var(--ease-out); }
 .disco:hover .disco__busta img { filter: none; transform: scale(1.04); }
 .disco:hover .disco__busta::after { opacity: 0; }
-/* il disco: nero lucido con i solchi e il bollino blu del logo */
 .disco__vinile {
   position: absolute; top: calc(var(--S) * 0.04); left: calc(var(--S) * 0.04); width: calc(var(--S) * 0.92); aspect-ratio: 1; z-index: 1;
   transform: translate3d(calc(var(--S) * var(--esce)), 0, 0);
@@ -331,7 +300,6 @@ main > section.intro { z-index: 3; background: transparent; }
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16);
   display: grid; place-items: center;
 }
-/* una tacca bianca sul bollino: così si vede che il disco gira */
 .disco__bollino::before { content: ""; position: absolute; left: 50%; top: 9%; width: 3px; height: 24%; margin-left: -1.5px; border-radius: 2px; background: rgba(255, 255, 255, 0.85); }
 .disco__bollino span { width: 11%; aspect-ratio: 1; border-radius: 50%; background: var(--bg); }
 .disco__nome { width: var(--S); font-size: clamp(2rem, 3.4vw, 3.4rem); font-weight: 850; font-stretch: 80%; line-height: 0.92; letter-spacing: -0.035em; color: var(--white); }
@@ -339,9 +307,7 @@ main > section.intro { z-index: 3; background: transparent; }
 .dischi__cta { margin-top: 8vh; }
 .dischi__cta .btn-elastic { grid-column: 1 / -1; justify-self: center; }
 
-/* ==========================================================================
-   Business: scorrimento orizzontale
-   ========================================================================== */
+/* business */
 .biz { height: 100vh; height: 100svh; overflow: hidden; }
 .biz__track { height: 100%; display: flex; align-items: center; gap: 5vw; padding-inline: var(--pad) 10vw; width: max-content; }
 .biz__intro { width: 38vw; flex: none; display: flex; flex-direction: column; gap: 2.4rem; }
@@ -364,9 +330,7 @@ main > section.intro { z-index: 3; background: transparent; }
 .biz__end { flex: none; width: 30vw; display: flex; flex-direction: column; gap: 1.6rem; align-items: flex-start; }
 .biz__end .big { color: var(--white); }
 
-/* ==========================================================================
-   DNA
-   ========================================================================== */
+/* dna */
 .dna { padding-block: 24vh; align-items: start; }
 .dna__media { grid-column: 1 / 5; position: sticky; top: 12vh; }
 .dna__photo { aspect-ratio: 3 / 4; }
@@ -374,9 +338,7 @@ main > section.intro { z-index: 3; background: transparent; }
 .dna__text .big { color: var(--white); }
 .dna__small { font-size: var(--fs-m); line-height: 1.1; color: var(--ink); max-width: 36ch; }
 
-/* ==========================================================================
-   Marquee
-   ========================================================================== */
+/* marquee */
 .marquee { padding-block: 9vh; overflow: hidden; border-block: 1px solid var(--line); }
 .marquee__row { display: flex; align-items: center; width: max-content; will-change: transform; }
 .marquee__row span {
@@ -388,9 +350,7 @@ main > section.intro { z-index: 3; background: transparent; }
 }
 .marquee__row span:hover { color: var(--white); -webkit-text-stroke-color: var(--white); }
 
-/* ==========================================================================
-   Academy
-   ========================================================================== */
+/* academy */
 .acad { padding-bottom: 16vh; }
 .acad__hero { position: relative; height: 100vh; height: 100svh; display: grid; place-items: center; overflow: hidden; }
 .acad__photo { position: absolute; inset: 6vh var(--pad); }
@@ -426,9 +386,7 @@ main > section.intro { z-index: 3; background: transparent; }
 .jobs__cols dt { font-size: var(--fs-xs); color: var(--blue-soft); margin-bottom: 0.6rem; }
 .jobs__cols dd { font-size: var(--fs-s); line-height: 1.25; color: var(--white); padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
 
-/* ==========================================================================
-   Contatti
-   ========================================================================== */
+/* contatti */
 .contact { padding-block: 20vh 12vh; }
 .contact__head { row-gap: 3rem; margin-bottom: 10vh; }
 .contact__head .label { grid-column: 1 / 3; padding-top: 1em; }
@@ -482,9 +440,7 @@ main > section.intro { z-index: 3; background: transparent; }
 .link-fill:hover { background-size: 100% 100%; }
 .link-fill:hover svg { transform: rotate(45deg); }
 
-/* ==========================================================================
-   Footer
-   ========================================================================== */
+/* footer */
 .foot { padding-top: 8vh; overflow: hidden; }
 .foot__big {
   text-align: center;
@@ -505,12 +461,9 @@ main > section.intro { z-index: 3; background: transparent; }
 .foot__bar p:nth-child(4) { grid-column: 9 / 11; }
 .foot__bar .foot__credit { grid-column: 11 / 13; text-align: right; color: var(--dim); }
 
-/* ==========================================================================
-   Responsive
-   ========================================================================== */
+/* mobile */
 @media (max-width: 900px) {
   .nav__links, .nav__cta, .hero__scroll { display: none; }
-  /* telefono: il primo schermo è solo NEXO al centro; la foto delle scale arriva scorrendo */
   .hero__stairs { left: -40vw; width: 180vw; top: 74vh; top: 74svh; }
   .hero { height: calc(74vh + 180vw * 825 / 1260); height: calc(74svh + 180vw * 825 / 1260); }
   .hero__side { top: calc(50svh + 21vw); }
@@ -527,14 +480,12 @@ main > section.intro { z-index: 3; background: transparent; }
   .dischi__head .label { margin-bottom: 1.2rem; }
   .dischi__lista { --S: min(60vw, 280px); flex-direction: column; align-items: center; gap: 4rem; }
   .disco { --quanto: 0.4; --hover: 0 !important; }
-  /* Business sul telefono: niente scorrimento orizzontale, pacchetti uno sotto l'altro */
   .biz { height: auto; overflow: visible; padding-block: 14vh 10vh; }
   .biz__track { width: auto; height: auto; flex-direction: column; align-items: stretch; gap: 12vh; padding-inline: var(--pad); }
   .biz__intro, .biz__end { width: auto; }
   .tier { width: auto; height: auto; grid-template-columns: 1fr; row-gap: 1.4rem; }
   .tier__photo { height: auto; aspect-ratio: 4 / 5; }
   .tier__body { justify-content: flex-start; }
-  /* navigazione sul telefono: fondo pieno quando si scorre, così i testi non le passano sotto */
   .nav { padding-top: calc(var(--pad) + env(safe-area-inset-top)); }
   .nav::before { inset: -40px 0 0; opacity: 1; background: var(--bg-deep); border-bottom: 1px solid var(--line); transition: none; }
   .nav.menu-aperto::before { opacity: 0; }
@@ -543,7 +494,6 @@ main > section.intro { z-index: 3; background: transparent; }
   .dna__media { grid-column: 1 / -1; position: relative; top: 0; margin-bottom: 4rem; }
   .dna__photo { aspect-ratio: 4 / 5; }
   .dna__text { grid-column: 1 / -1; gap: 5vh; }
-
 
   .acad__list h3, .acad__list p { grid-column: 1 / -1; padding-inline: 0.4rem; }
   .acad__list p { margin-top: 0.5rem; }

@@ -18,8 +18,6 @@
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
-    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" fill="currentColor"/></symbol>
   </svg>
 
   <canvas class="grain" aria-hidden="true"></canvas>
@@ -28,14 +26,12 @@
   </div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
-  <!-- ============ CARICAMENTO: la console diventa il logo ============ -->
   <div class="caricamento" aria-hidden="true">
     <div class="caricamento__fondo"></div>
     <svg class="caricamento__curva" preserveAspectRatio="none" viewBox="0 0 1000 300"><path d="M0 0 L1000 0 Q500 300 0 0Z"/></svg>
     <div class="caricamento__scena" data-logo="scena"></div>
   </div>
 
-  <!-- ============ NAVIGAZIONE ============ -->
   <header class="nav">
     <a href="#top" class="nav__logo" data-scroll-to="#top" aria-label="NEXO Events &amp; Media, torna su" data-logo="full"></a>
     <nav class="nav__links" aria-label="Principale">
@@ -70,7 +66,6 @@
 
   <main id="top">
 
-    <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
       <div class="hero__fallback" aria-hidden="true">Nexo</div>
       <h1 class="sr-only">NEXO Events &amp; Media. Viviamo emozioni, oltre gli eventi.</h1>
@@ -91,7 +86,6 @@
       <p class="big intro__text" data-scrub="words">Sound, vibrazioni e cura dei dettagli per rendere ogni tua produzione un successo unico e travolgente. Trasformiamo momenti in ricordi grazie a ritmo, innovazione e ingegno. Il tuo sogno, il nostro battito: una realtà da costruire.</p>
     </section>
 
-    <!-- ============ MANIFESTO: foto piccola al centro con la scritta ============ -->
     <section class="manifesto" id="chi-siamo">
       <div class="manifesto__pin">
         <figure class="manifesto__photo tone"><img src="assets/img/dj-pubblico.jpg" alt="Un DJ di NEXO in console con le cuffie, davanti al pubblico"></figure>
@@ -99,7 +93,6 @@
       </div>
     </section>
 
-    <!-- ============ PRIVATE: tre dischi, uno per evento ============ -->
     <section class="dischi" id="private" aria-label="Eventi privati">
       <div class="dischi__head grid">
         <p class="label">Private</p>
@@ -136,7 +129,6 @@
       </div>
     </section>
 
-    <!-- ============ BUSINESS: scorrimento orizzontale ============ -->
     <section class="biz" id="business" aria-label="Soluzioni per locali e aziende">
       <div class="biz__track">
         <div class="biz__intro">
@@ -145,7 +137,7 @@
         </div>
 
         <article class="tier">
-          <figure class="tier__photo media" data-media data-src="assets/img/dj2-cuffie.jpg"></figure>
+          <figure class="tier__photo media" data-media><div class="media__inner"><img src="assets/img/dj2-cuffie.jpg" alt="" loading="lazy" decoding="async"></div></figure>
           <div class="tier__body">
             <div class="tier__meter" aria-label="Livello base"><i class="on"></i><i></i><i></i></div>
             <h3 class="tier__name">Easy</h3>
@@ -155,7 +147,7 @@
         </article>
 
         <article class="tier">
-          <figure class="tier__photo media" data-media data-src="assets/img/dj-concentrato.jpg"></figure>
+          <figure class="tier__photo media" data-media><div class="media__inner"><img src="assets/img/dj-concentrato.jpg" alt="" loading="lazy" decoding="async"></div></figure>
           <div class="tier__body">
             <div class="tier__meter" aria-label="Livello avanzato"><i class="on"></i><i class="on"></i><i></i></div>
             <h3 class="tier__name">Run</h3>
@@ -165,7 +157,7 @@
         </article>
 
         <article class="tier tier--top">
-          <figure class="tier__photo media" data-media data-src="assets/img/facciata.jpg"></figure>
+          <figure class="tier__photo media" data-media><div class="media__inner"><img src="assets/img/facciata.jpg" alt="" loading="lazy" decoding="async"></div></figure>
           <div class="tier__body">
             <div class="tier__meter" aria-label="Livello completo"><i class="on"></i><i class="on"></i><i class="on"></i></div>
             <h3 class="tier__name">Nexus</h3>
@@ -182,10 +174,9 @@
       </div>
     </section>
 
-    <!-- ============ DNA ============ -->
     <section class="dna grid" id="dna">
       <div class="dna__media">
-        <figure class="media dna__photo" data-media data-src="assets/img/duomo-casse.jpg" aria-label="Le casse NEXO montate all'aperto, con il duomo sullo sfondo"></figure>
+        <figure class="media dna__photo" data-media><div class="media__inner"><img src="assets/img/duomo-casse.jpg" alt="Le casse NEXO montate all'aperto, con il duomo sullo sfondo" loading="lazy" decoding="async"></div></figure>
       </div>
       <div class="dna__text">
         <h2 class="label">Il nostro DNA</h2>
@@ -196,17 +187,15 @@
       </div>
     </section>
 
-    <!-- ============ MARQUEE ============ -->
     <section class="marquee" aria-hidden="true">
       <div class="marquee__row">
         <span>Compleanni</span><span>Matrimoni</span><span>Eventi privati</span><span>Locali</span><span>Aziende</span><span>Academy</span>
       </div>
     </section>
 
-    <!-- ============ ACADEMY ============ -->
     <section class="acad" id="academy">
       <div class="acad__hero">
-        <figure class="media acad__photo" data-media data-src="assets/img/console-mani.jpg" aria-label="Mani sul mixer durante un DJ set"></figure>
+        <figure class="media acad__photo" data-media><div class="media__inner"><img src="assets/img/console-mani.jpg" alt="Mani sul mixer durante un DJ set" loading="lazy" decoding="async"></div></figure>
         <h2 class="acad__title" aria-label="Learn. Grow. Perform."><span>Learn.</span><span>Grow.</span><span>Perform.</span></h2>
       </div>
 
@@ -271,7 +260,6 @@
       </div>
     </section>
 
-    <!-- ============ CONTATTI ============ -->
     <section class="contact" id="contatti">
       <div class="contact__head grid">
         <p class="label">Contatti</p>
@@ -326,7 +314,6 @@
       </div>
     </section>
 
-    <!-- ============ FOOTER ============ -->
     <footer class="foot">
       <div class="foot__big" aria-hidden="true"><span>Nexo</span></div>
       <div class="foot__bar grid">
@@ -345,7 +332,6 @@
   <script src="vendor/CustomEase.min.js"></script>
   <script src="vendor/lenis.min.js"></script>
   <script src="assets/js/logo.js"></script>
-  <script src="assets/js/stage.js"></script>
   <script src="assets/js/main.js"></script>
   <script type="module" src="assets/js/hero3d.js"></script>
 </body>

@@ -1,21 +1,18 @@
-# NEXO Events & Media, sito
+# NEXO Events & Media
 
-Sito statico, senza build: basta servire la cartella.
+Sito statico, nessuna build.
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Poi aprire http://localhost:8000 (va servito via http: aperto con doppio clic, il modulo 3D non parte).
+Va aperto via http (non come file), altrimenti il modulo ES di Three.js non si carica.
 
-## Struttura
-- `index.html`: contenuti (Private, Business, DNA, Academy, Contatti)
-- `assets/css/style.css`: stile; i colori del brand sono in `:root` (blu del logo `#0265fc`)
-- `assets/js/logo.js`: logo NEXO in SVG e animazione di caricamento (la console del DJ diventa il logo)
-- `assets/js/main.js`: regia delle animazioni (GSAP, ScrollTrigger, SplitText, Lenis)
-- `assets/js/hero3d.js`: wordmark cromato 3D dell'hero (sta sopra la foto delle scale con fusione screen, come in Ascension)
-- `assets/js/stage.js`: foto dei riquadri (o luci da palco generative se manca la foto)
-- `assets/img/`: foto ridimensionate per il web
-- `vendor/`: librerie in locale (GSAP 3.15, Lenis, Three.js)
+- `index.html` – contenuti
+- `assets/css/style.css` – stile, colori in `:root`
+- `assets/js/main.js` – animazioni (GSAP, ScrollTrigger, SplitText, Lenis)
+- `assets/js/logo.js` – logo SVG e animazione del loader
+- `assets/js/hero3d.js` – wordmark 3D dell'hero (Three.js)
+- `vendor/` – librerie in locale (GSAP 3.15, Lenis, Three.js)
 
-Dati mancanti e cose da confermare: vedi `DA-VERIFICARE.md`.
+Cose ancora da confermare col cliente: `DA-VERIFICARE.md`.
